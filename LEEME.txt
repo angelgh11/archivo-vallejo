@@ -1,0 +1,16 @@
+El Archivo Vallejo - versión instalable (PWA)
+
+Esta carpeta es el juego completo, listo para publicar en Vercel como sitio estático.
+No necesita compilar nada: Vercel solo tiene que servir estos archivos.
+
+Contenido:
+- index.html             el juego
+- assets/                imágenes, mapas, retratos y vídeos
+- fonts/                 fuentes incluidas (funciona sin conexión)
+- icons/                 iconos de la app
+- manifest.webmanifest   permite "Añadir a pantalla de inicio"
+- sw.js                  guarda el juego para jugar sin conexión (los vídeos necesitan conexión)
+- vercel.json            cabeceras de caché
+
+Al actualizar el juego, cambia el nombre de la caché en sw.js (const V='vallejo-...')
+para que los móviles descarguen la versión nueva.
