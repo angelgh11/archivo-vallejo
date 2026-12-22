@@ -4,12 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>El Archivo Vallejo</title>
-
-
+<meta name="claude:search" content="Juego web narrativo en pixel art para aprender historia de España. Se recorre Madrid, Burgos, Mérida, Toledo, Granada y Cádiz, se habla con personajes, se leen documentos y se resuelven pruebas y minijuegos. Aventura educativa de vista cenital para móvil.">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 /* Plan: dibujos animados de vista cenital. Contornos de tinta morada gruesa, colores vivos, paneles color crema con sombra dura. Pantalla completa, pensado para el móvil. Un solo tema a propósito. */
-:root{--ink:#2a2238;--cream:#fff8e7;--sun:#ffcf4a;--tomato:#ef5b4c;--sky:#5bc0eb;--leaf:#4fae5b;--f-d:"Baloo 2",system-ui,sans-serif;--f-p:"Pixelify Sans","Baloo 2",system-ui,sans-serif;--f-b:"Nunito",system-ui,sans-serif;color-scheme:light}
+:root{--ink:#2a2238;--cream:#fff8e7;--sun:#ffcf4a;--tomato:#ef5b4c;--sky:#5bc0eb;--leaf:#4fae5b;--f-d:"Baloo 2",system-ui,sans-serif;--f-p:"Baloo 2",system-ui,sans-serif;--f-b:"Nunito",system-ui,sans-serif;color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#7cc46a;color:var(--ink);font-family:var(--f-b);font-size:16px;user-select:none;-webkit-user-select:none}
 button{font:inherit;cursor:pointer;color:inherit}
@@ -43,7 +42,7 @@ button{font:inherit;cursor:pointer;color:inherit}
   <div class="spacer"></div>
   <div class="col">
     <button class="panel chip" id="nbBtn" aria-label="Abrir cuaderno">Cuaderno <b id="nbCount">0</b></button>
-    <button class="panel chip" id="mapBtn" aria-label="Abrir el mapa de capítulos">Mapa</button>
+    <div style="display:flex;gap:6px"><button class="panel chip sonB" aria-label="Activar o quitar el sonido">♪</button><button class="panel chip" id="mapBtn" aria-label="Abrir el mapa de capítulos">Mapa</button></div>
     <div class="panel chip xp" id="xpChip"><span id="rank">Becaria</span><span class="bar"><i id="xpBar" style="width:0"></i></span></div>
   </div>
 </div>
@@ -124,13 +123,14 @@ button{font:inherit;cursor:pointer;color:inherit}
 .lockw{display:flex;justify-content:center;gap:10px;margin:14px 0 6px}
 .wheel{display:grid;justify-items:center;gap:4px}
 .wheel button{width:52px;height:34px;background:#fff;border:3px solid var(--ink);border-radius:8px;font-size:15px}
-.wheel output{width:52px;height:60px;display:grid;place-items:center;background:linear-gradient(#b8924f,#e0c283 45%,#a9813f);border:3px solid var(--ink);border-radius:8px;font-family:var(--f-p);font-size:32px;font-variant-numeric:tabular-nums}
+.wheel output{color:#2a1a10;width:52px;height:60px;display:grid;place-items:center;background:linear-gradient(#b8924f,#e0c283 45%,#a9813f);border:3px solid var(--ink);border-radius:8px;font-family:var(--f-p);font-size:32px;font-variant-numeric:tabular-nums}
 .mosgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:8px 0;background:var(--ink);border:3px solid var(--ink);border-radius:6px}
 .mtile{width:100%;height:auto;display:block;cursor:pointer;outline:0}
 .mtile.sel{outline:4px solid var(--sun);outline-offset:-4px}
 .letter span{cursor:pointer;border-radius:4px;padding:1px 2px;border-bottom:2px dotted #b49d70}
 .letter span.ko{background:#ffd9cf;border-color:transparent;text-decoration:line-through}
 .letter span.ok{background:#ffcf4a;border-color:transparent}
+.mgrp{border-top:2px dashed #d6c39b;padding:8px 0 4px}.mgrp span{font-family:var(--f-d);font-weight:800;font-size:14px;color:var(--tomato)}.mgrp .row{margin-top:4px;gap:8px}.mgrp .b{padding:7px 12px;font-size:15px}
 .tabs{display:flex;gap:6px;margin:4px 0 10px}
 .tabs button{flex:1;border:3px solid var(--ink);border-radius:10px;padding:6px;font-family:var(--f-d);font-weight:800;background:#fff}
 .tabs button[aria-selected=true]{background:var(--sun)}
@@ -175,7 +175,7 @@ button{font:inherit;cursor:pointer;color:inherit}
     <h1>El Archivo Vallejo</h1>
     <p>Tu directora de tesis ha desaparecido y te ha dejado seis cajas. Recorre Madrid, habla con la gente y descubre qué está pasando.</p>
     <div class="row" id="tBtns"><button class="b" id="newBtn">Nueva partida</button><button class="b alt" id="tMap">Capítulos</button></div>
-    <small>Versión de prueba: prólogo y capítulos 1 a 6. La trama es ficción; la historia es real. Gráficos: Kenney.nl (CC0).</small>
+    <small>Prólogo y seis capítulos. La trama es ficción; la historia es real. Personajes basados en Kenney.nl (CC0).</small>
   </div>
 </div>
 
@@ -209,7 +209,7 @@ function Ci(g,x,y,r,fill,stroke=INK,lw=3){g.beginPath();g.arc(x,y,r,0,Math.PI*2)
 function El(g,x,y,rx,ry,fill,stroke,lw=3){g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.lineWidth=lw;g.strokeStyle=stroke;g.stroke()}}
 function Tx(g,t,x,y,size,color,align="center"){g.font=`800 ${size}px "Baloo 2",system-ui,sans-serif`;g.textAlign=align;g.textBaseline="middle";g.fillStyle=color;g.fillText(t,x,y)}
 function sign(g,t,x,y,size=15){
- g.font=`700 ${size}px "Pixelify Sans","Baloo 2",system-ui,sans-serif`;const w=Math.round(g.measureText(t).width+18),h=Math.round(size*1.55),X=Math.round(x-w/2),Y=Math.round(y-h/2);
+ g.font=`800 ${size}px "Baloo 2",system-ui,sans-serif`;const w=Math.round(g.measureText(t).width+18),h=Math.round(size*1.55),X=Math.round(x-w/2),Y=Math.round(y-h/2);
  g.fillStyle="rgba(42,34,56,.35)";g.fillRect(X+2,Y+3,w,h);
  g.fillStyle="#2a2238";g.fillRect(X-2,Y-2,w+4,h+4);
  g.fillStyle="#6b4428";g.fillRect(X,Y,w,h);g.fillStyle="#8a5a36";g.fillRect(X,Y,w,2);g.fillRect(X,Y,2,h);g.fillStyle="#4f3019";g.fillRect(X,Y+h-2,w,2);g.fillRect(X+w-2,Y,2,h);
@@ -408,7 +408,7 @@ function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&
 
 const RANKS=[["Becaria",0],["Doctoranda",100],["Doctora",300],["Investigadora",520],["Profesora titular",800],["Catedrática",1100]];
 const need=r=>RANKS.find(x=>x[0]===r)[1];
-function addXP(n){const before=rankOf(S.xp);S.xp+=n;const after=rankOf(S.xp);toast(`+${n} de experiencia`);if(after!==before)setTimeout(()=>toast(`Nuevo rango: ${after}`),1300);hud()}
+function addXP(n){const before=rankOf(S.xp);S.xp+=n;const after=rankOf(S.xp);toast(`+${n} de experiencia`);son.xp();if(after!==before)setTimeout(()=>{toast(`Nuevo rango: ${after}`);son.rango();place(after)},1300);hud()}
 function rankOf(x){let r=RANKS[0][0];for(const[n,v]of RANKS)if(x>=v)r=n;return r}
 
 // ================= misiones =================
@@ -445,7 +445,7 @@ const NOTES={
  ame:{k:"Siglos XV–XVI",h:"El nombre de América",p:"La palabra «América» aparece por primera vez en 1507, en un mapa de Martin Waldseemüller, en honor de Américo Vespucio. Colón murió en 1506 sin llamar así a esas tierras."},
  ato:{k:"Madrid · siglos XIX–XX",h:"La estación de Atocha",p:"El edificio de hierro y cristal se inauguró en 1892 con proyecto de Alberto de Palacio. En la reforma de Rafael Moneo de 1992 los trenes pasaron a una estación nueva y la vieja nave se convirtió en jardín tropical."}
 };
-function note(id){if(S.notes.includes(id))return;S.notes.push(id);toast(`Ficha nueva: ${NOTES[id].h}`);hud();save()}
+function note(id){if(S.notes.includes(id))return;S.notes.push(id);toast(`Ficha nueva: ${NOTES[id].h}`);son.ficha();hud();save()}
 const POSTS={
  madrid:{t:"Madrid",d:"Tu ciudad base. Desde aquí empieza todo.",src:"madrid-suelo.png",c:[176,128,192,112]},
  facultad:{t:"La facultad",d:"Facultad de Geografía e Historia, en la Ciudad Universitaria.",src:"madrid-suelo.png",c:[32,48,160,96]},
@@ -1052,7 +1052,7 @@ SIDES.push(
 );
 
 Object.assign(MORE,{
- nas:{ord:1238,lab:"Siglos XIII–XV",more:["Muhammad I fundó el reino nazarí de Granada en 1238. Fue el último reino musulmán de la península.","Se mantuvo casi dos siglos y medio pagando tributos a Castilla y comerciando con el Mediterráneo."],cur:"«Nazarí» viene del apellido de la dinastía: los Banu Nasr."},
+ nas:{ord:1238,lab:"Siglos XIII–XV",more:["Muhammad I fundó el reino nazarí de Granada en 1238. Fue el último reino musulmán de la península.","Se mantuvo más de dos siglos y medio, pagando tributos a Castilla y comerciando con el Mediterráneo."],cur:"«Nazarí» viene del apellido de la dinastía: los Banu Nasr."},
  alh:{ord:1350,img:"cuadro-alhambra.webp",lab:"Siglo XIV",more:["La Alhambra es una ciudad palatina: palacios, jardines, baños y una fortaleza sobre la colina de la Sabika.","Muchas de sus salas se decoraron en el siglo XIV, con yeserías, azulejos y poemas escritos en las propias paredes."]},
  gra91:{ord:1491,img:"cuadro-entrega-granada.webp",lab:"Noviembre de 1491 · enero de 1492",more:["Los Reyes Católicos cercaron Granada durante meses desde el campamento de Santa Fe. El rey Boabdil firmó la rendición en 1491.","El tratado prometía respetar a los musulmanes: su religión, sus leyes y sus propiedades. No duró mucho tiempo."],cur:"La entrega de las llaves se hizo el 2 de enero de 1492."},
  edi:{ord:1492.1,img:"cuadro-sefarad.webp",lab:"31 de marzo de 1492",more:["El edicto ordenaba que los judíos se convirtieran o salieran de los reinos de Castilla y Aragón antes de finales de julio.","Muchos se marcharon al norte de África, a Portugal o al Imperio otomano, y se llamaron a sí mismos sefardíes por Sefarad, el nombre hebreo de la península."]},
@@ -1085,11 +1085,11 @@ Object.assign(DOCS,{
  p_palos:{img:"cuadro-palos.webp",sig:["Cuadro","3 de agosto de 1492"],h:"Salida de Palos",p:["Tres naves salieron del puerto de Palos antes del amanecer.","Colón había conseguido que los reyes pagasen la expedición después de años de espera."],note:"pal"},
  lema:{sig:["Panel","Palacio nazarí"],h:"«Wa la ghalib illa Allah»",p:["Es el lema de la dinastía nazarí. Se repite una y otra vez en los muros de la Alhambra, entre flores y ataurique.","Aixa dice que la frase es casi una confesión: los reyes de Granada sabían que su reino era pequeño y estaba rodeado."],note:"lem"},
  caja4:{hand:true,sig:["Caja 04","E. V."],h:"Un año con muchos finales",p:["Dentro hay una llave de hierro, grande y antigua, atada con una cinta, y una hoja de Elena.","«1492 es el año en que cae Granada, en que unos salen de España y otros zarpan hacia lo desconocido.»","«No lo cuentes desde un solo lado. En cada casa se vivió distinto.»","«Después, ve a la Capilla Real y lee con calma lo que firmaron en Santa Fe. Hay una frase que cambió el mundo, y otra que cambió el de Colón.»"],note:"gra91"},
- capit:{sig:["Vitrina","Facsímil · Santa Fe, 17 de abril de 1492"],h:"Capitulaciones de Santa Fe",p:["Los reyes nombraban a Colón almirante de la mar Océana, con ese título para él y para sus herederos.","Lo hacían también virrey y gobernador de las tierras que descubriera, y le reconocían una décima parte de los beneficios.","El documento se firmó en el campamento de Santa Fe, junto a Granada, unas semanas después de la entrega de la ciudad."],note:"san"},
+ capit:{sig:["Vitrina","Facsímil · Santa Fe, 17 de abril de 1492"],h:"Capitulaciones de Santa Fe",p:["Los reyes nombraban a Colón almirante de la mar Océana, con ese título para él y para sus herederos.","Lo hacían también virrey y gobernador de las tierras que descubriera, y le reconocían una décima parte de los beneficios.","El documento se firmó en el campamento de Santa Fe, junto a Granada, unos tres meses después de la entrega de la ciudad."],note:"san"},
  tumbas:{sig:["Mausoleo","Capilla Real"],h:"Isabel y Fernando",p:["Los sepulcros de mármol de los Reyes Católicos son de estilo gótico final, con las figuras de los reyes tumbadas.","A su lado descansan su hija Juana y su yerno Felipe el Hermoso."],note:"rrcc"},
  p_leones:{sig:["Panel","Patio de los Leones"],h:"La fuente de los doce leones",p:["Doce leones de piedra sostienen una gran taza en el centro del patio.","Un poema grabado en la fuente celebra el agua que sale de sus bocas."],note:"alh"},
  p_alb:{sig:["Panel","El Albaicín"],h:"El barrio de las cuestas",p:["El Albaicín sube por una colina frente a la Alhambra. Sus calles estrechas vienen de época musulmana.","Muchas casas, los carmenes, tienen un huerto o jardín escondido tras un muro blanco."]},
- p_dar:{sig:["Panel","Río Darro"],h:"El río que cruza Granada",p:["El Darro baja desde Sierra Nevada. Hoy va cubierto en buena parte de su recorrido por la ciudad.","Entre él y las colinas de la Alhambra y el Albaicín se extiende el casco histórico."]}
+ p_dar:{sig:["Panel","Río Darro"],h:"El río que cruza Granada",p:["El Darro nace en la sierra de Huétor, al noreste de Granada. Hoy va cubierto en buena parte de su recorrido por la ciudad.","Entre él y las colinas de la Alhambra y el Albaicín se extiende el casco histórico."]}
 });
 
 const ANIO92={kick:"Casa de Aixa · La línea de 1492",h:"Un año, seis momentos",intro:"Aixa quiere que ordenes de más antiguo a más reciente los seis hechos que están en la pared.",items:[{id:"a",t:"Granada se rinde",s:"2 de enero · entrega de llaves"},{id:"b",t:"Edicto de la Alhambra",s:"31 de marzo · los judíos, a convertirse o salir"},{id:"c",t:"Capitulaciones de Santa Fe",s:"17 de abril · los reyes y Colón"},{id:"d",t:"Colón sale de Palos",s:"3 de agosto · tres naves"},{id:"e",t:"Gramática de Nebrija",s:"18 de agosto · Salamanca"},{id:"f",t:"Llegada a una isla del Caribe",s:"12 de octubre"}],sol:["a","b","c","d","e","f"],hints:["El año empieza con la entrega de Granada.","El edicto se firmó en la Alhambra, ya en manos de los reyes.","Santa Fe fue antes del viaje.","Colón sale en pleno verano.","La gramática se publica unos días después de la partida.","Lo último es la llegada."],ok:"Un mismo año: Granada cae, unos salen, otros zarpan y alguien pone por escrito las reglas de una lengua."};
@@ -1116,7 +1116,7 @@ Object.assign(NPCS,{
    return[L("aixa","Granada siempre tiene una pared que leer. Vuelve cuando quieras.",2)];
   }},
  guia_capilla:{map:"capilla",x:648,y:366,dir:"left",look:"guiacap",name:"Guía",mark:()=>S.q>=29&&!S.f.gui?"side":null,
-  talk:()=>S.f.gui?[L("guia_capilla","Isabel quiso ser enterrada en Granada, en un hábito franciscano, y sencillo. Y miren cómo es la Capilla.")]:[L("guia_capilla","Bienvenida a la Capilla Real. Aquí duermen Isabel y Fernando. ¿Sabe quién más está con ellos?"),{quiz:{h:"Quién duerme con los reyes",q:"¿Quiénes están enterrados junto a los Reyes Católicos?",o:["Su hija Juana y Felipe el Hermoso","Colón y su hijo Diego","Boabdil y su familia","Carlos V y Felipe II"],a:0,ok:"Juana, llamada «la Loca», y su marido Felipe el Hermoso descansan junto a ellos. Carlos V fue enterrado en El Escorial.",ko:"No. Mira los cuatro sepulcros: dos son de los reyes y dos de su hija y su yerno."}},L("guia_capilla","Eso es. Y fíjese en el retablo, que es lo más caro de la capilla."),{fn:()=>{S.f.gui=1;note("rrcc");addXP(30)}}]},
+  talk:()=>S.f.gui?[L("guia_capilla","Isabel quiso ser enterrada en Granada, en un hábito franciscano, y sencillo. Y miren cómo es la Capilla.")]:[L("guia_capilla","Bienvenida a la Capilla Real. Aquí duermen Isabel y Fernando. ¿Sabe quién más está con ellos?"),{quiz:{h:"Quién duerme con los reyes",q:"¿Quiénes están enterrados junto a los Reyes Católicos?",o:["Su hija Juana y Felipe el Hermoso","Colón y su hijo Diego","Boabdil y su familia","Carlos V y Felipe II"],a:0,ok:"Juana, llamada «la Loca», y su marido Felipe el Hermoso descansan junto a ellos. Los restos de Carlos V están en El Escorial.",ko:"No. Mira los cuatro sepulcros: dos son de los reyes y dos de su hija y su yerno."}},L("guia_capilla","Eso es. Y fíjese en el retablo, que es lo más caro de la capilla."),{fn:()=>{S.f.gui=1;note("rrcc");addXP(30)}}]},
  carmen:{map:"granada",x:600,y:558,dir:"right",look:"carmen",name:"Vecino",mark:()=>S.q>=28&&!S.f.car?"side":null,
   talk:()=>S.f.car?[L("carmen","Un carmen es una casa con huerto y una vista que no se paga con dinero.")]:[L("carmen","Hija, que te veo mirando las casas. ¿Sabes qué es un carmen?"),{quiz:{h:"Un carmen en el Albaicín",q:"¿Qué es un carmen granadino?",o:["Un tipo de pan","Una casa con jardín o huerto, cercada por un muro","Una torre de vigilancia","Un palacio de los reyes nazaríes"],a:1,ok:"Es una casa con jardín o huerto, con muros y a menudo con vistas a la Alhambra.",ko:"No. Piensa en la casa blanca de Aixa y en los árboles que asoman sobre el muro."}},L("carmen","¡Eso! Y a ver si te quedas a merendar."),{fn:()=>{S.f.car=1;addXP(30)}}]},
  tetero:{map:"granada",x:1128,y:798,dir:"left",look:"tetero",name:"Tetero",mark:()=>S.q>=28&&!S.f.tet?"side":null,
@@ -1128,7 +1128,7 @@ Object.assign(NPCS,{
 });
 Object.assign(ITEMS,{
  tren4:{map:"granada",x:288,y:298,label:"Entrar",mark:()=>S.q===34?"main":null,
-  act:()=>S.q===34?[N("El tren a Cádiz sale al amanecer. En el cuaderno apuntas: Rocío, archivo municipal."),{fn:()=>{S.q=35;addXP(20);save();setTimeout(showEndCap4,250)}}]:[{ask:"Estación de Granada. ¿Adónde vas?",opts:[...(S.q>=35?[{t:"Viajar a Cádiz",then:[{fn:()=>setTimeout(()=>S.q===35?startCap5():goMap("cadiz",288,340,"down"),50)}]}]:[]),{t:"Volver a Toledo",then:[{fn:()=>setTimeout(()=>goMap("toledo",288,340,"down"),50)}]},{t:"Volver a Mérida",then:[{fn:()=>setTimeout(()=>goMap("merida",1152,340,"down"),50)}]},{t:"Volver a Madrid",then:[{fn:()=>setTimeout(()=>goMap("atocha",450,530,"up"),50)}]},{t:"Me quedo en Granada",then:[]}]}]},
+  act:()=>S.q===34?[N("El tren a Cádiz sale al amanecer. En el cuaderno apuntas: Rocío, archivo municipal."),{fn:()=>{S.q=35;addXP(20);save();setTimeout(showEndCap4,250)}}]:[{ask:"Estación de Granada. ¿Adónde vas?",opts:[...(S.q>=35?[{t:"Viajar a Cádiz",then:[{fn:()=>setTimeout(()=>S.q===35?startCap5():goMap("cadiz",288,830,"down"),50)}]}]:[]),{t:"Volver a Toledo",then:[{fn:()=>setTimeout(()=>goMap("toledo",288,340,"down"),50)}]},{t:"Volver a Mérida",then:[{fn:()=>setTimeout(()=>goMap("merida",1152,340,"down"),50)}]},{t:"Volver a Madrid",then:[{fn:()=>setTimeout(()=>goMap("atocha",450,530,"up"),50)}]},{t:"Me quedo en Granada",then:[]}]}]},
  lema:{map:"alhambra",x:432,y:166,label:"Leer lema",mark:()=>S.q===29?"main":null,
   act:()=>S.q===29?[N("En el muro del fondo del patio, una banda de yeso repite una misma frase en letra cursiva árabe, entre hojas y flores."),{doc:"lema"},{quiz:{h:"El lema nazarí",q:"«Wa la ghalib illa Allah». ¿Qué significa?",o:["Larga vida al sultán","No hay vencedor sino Dios","Granada será siempre libre","Esta casa es la de todos"],a:1,ok:"«No hay vencedor sino Dios». Era la divisa de los reyes de Granada, la dinastía nazarí.",ko:"No es una frase política. Piensa en una oración que repite la dinastía."}},L("lucia","Un reino pequeño que se repetía que ganar no depende de uno. Y en 1492...",1),{fn:()=>{note("lem");note("alh");S.q=30;addXP(30)}}]:[{doc:"lema"}]},
  caja4:{map:"aixa",x:408,y:366,label:"Abrir caja",mark:()=>S.q===30?"main":null,
@@ -1148,7 +1148,7 @@ Object.assign(ITEMS,{
 });
 
 function startCap4(){S.q=28;save();goMap("granada",288,340,"down");
- setTimeout(()=>run([N("Granada, al amanecer. La Alhambra se enciende sobre la colina y el Albaicín se llena de luz."),{who:"nuria",say:"(Mensaje de Nuria) Aixa vive en una casa blanca del Albaicín. Dicen que Elena estuvo allí dos semanas. Ojo con las cuestas."},L("lucia","Un año que cambió dos mundos. Habrá que escuchar a los dos.",3),{fn:()=>{hud();toast("Capítulo 4 · Granada")}}]),700)}
+ setTimeout(()=>run([N("Granada, al amanecer. La Alhambra se enciende sobre la colina y el Albaicín se llena de luz."),{who:"nuria",say:"(Mensaje de Nuria) Aixa vive en una casa blanca del Albaicín. Dicen que Elena estuvo allí una semana. Ojo con las cuestas."},L("lucia","Un año que cambió dos mundos. Habrá que escuchar a los dos.",3),{fn:()=>{hud();toast("Capítulo 4 · Granada")}}]),700)}
 
 function showEndCap4(){busy=true;setCtl(false);
  openM(`<div class="kick">Fin del capítulo 4</div><h2>Rumbo a Cádiz</h2><p>Has leído un lema en la pared de un palacio, has ordenado un año con muchas casas y has visto qué firmó Colón. Salazar ya va camino de Cádiz.</p><div class="fb"><b>${S.notes.length}</b> fichas en el cuaderno · <b>${S.post.length}</b> postales · rango <b>${esc(rankOf(S.xp))}</b></div><div class="paper"><div class="sig"><span>Capítulo 5</span><span>Disponible</span></div><h3>Cádiz: 1808–1812</h3><p>Una ciudad sitiada que escribió una constitución. Rocío te espera en el archivo.</p></div><div class="row"><button class="b" id="e4Go">Viajar a Cádiz</button><button class="b alt" id="e4Map">Mapa de capítulos</button><button class="b alt" id="e4K">Seguir explorando</button></div>`);
@@ -1251,7 +1251,7 @@ function showTavira(done,leave){let found=0,bad=0;
 Object.assign(NPCS,{
  rocio:{map:"archivo",x:408,y:232,dir:"down",look:"rocio",name:"Rocío",mark:()=>S.q===36||S.q===40?"main":null,
   talk(){
-   if(S.q===36)return[L("rocio","Tú eres la alumna de Elena. Soy Rocío, archivera. Elena estuvo aquí hace dos semanas, y pidió lo mismo que tú: la caja.",2),L("lucia","¿Puedo abrirla ya?"),L("rocio","Primero mira el cuadro de la pared, el del 2 de mayo. Para entender Cádiz hay que empezar por Madrid.",1),{doc:"p_dos_de_mayo"},{quiz:{h:"El 2 de mayo de 1808",q:"¿Qué ocurrió en Madrid el 2 de mayo de 1808?",o:["Los madrileños se levantaron contra las tropas francesas","Los franceses fueron expulsados de España","Fernando VII proclamó la Constitución","Napoleón entró en la ciudad como rey"],a:0,ok:"Fue el levantamiento popular contra los franceses. Marcó el comienzo de la Guerra de la Independencia.",ko:"No. Mira el cuadro: hay madrileños corrientes frente a soldados."}},L("rocio","Esa guerra duró seis años. Y en el único rincón que los franceses no consiguieron tomar se reunieron los diputados de España y de América.",1),L("rocio","Para llegar a ellos, ve primero a la Puerta de Tierra. El centinela te enseñará por qué Cádiz resistió.",2),{fn:()=>{note("gue");S.q=37;addXP(20)}}];
+   if(S.q===36)return[L("rocio","Tú eres la alumna de Elena. Soy Rocío, archivera. Elena estuvo aquí hace dos semanas, y pidió lo mismo que tú: la caja.",2),L("lucia","¿Puedo abrirla ya?"),L("rocio","Primero mira el cuadro de la pared, el del 2 de mayo. Para entender Cádiz hay que empezar por Madrid.",1),{doc:"p_dos_de_mayo"},{quiz:{h:"El 2 de mayo de 1808",q:"¿Qué ocurrió en Madrid el 2 de mayo de 1808?",o:["Los madrileños se levantaron contra las tropas francesas","Los franceses fueron expulsados de España","Fernando VII proclamó la Constitución","Napoleón entró en la ciudad como rey"],a:0,ok:"Fue el levantamiento popular contra los franceses. Marcó el comienzo de la Guerra de la Independencia.",ko:"No. Mira el cuadro: hay madrileños corrientes frente a soldados."}},L("rocio","Esa guerra duró seis años. Y en uno de los pocos rincones que los franceses no consiguieron tomar se reunieron los diputados de España y de América.",1),L("rocio","Para llegar a ellos, ve primero a la Puerta de Tierra. El centinela te enseñará por qué Cádiz resistió.",2),{fn:()=>{note("gue");S.q=37;addXP(20)}}];
    if(S.q===37)return[L("rocio","La Puerta de Tierra está al este de la plaza. Pregúntale al centinela.")];
    if(S.q===38)return[L("rocio","Las Cortes se reunieron en el Oratorio de San Felipe Neri, ahí en la plaza. Sube a la tribuna.")];
    if(S.q===39)return[L("rocio","La Torre Tavira está al fondo. Desde la cámara oscura se ve toda la ciudad. Si Áurea está aquí, se notará.",3)];
@@ -1279,7 +1279,7 @@ Object.assign(ITEMS,{
  tren5:{map:"cadiz",x:288,y:778,label:"Entrar",mark:()=>S.q===42?"main":null,
   act:()=>S.q===42?[N("El tren a Madrid sale esta noche. En el cuaderno apuntas: caja 06."),{fn:()=>{S.q=43;addXP(20);save();setTimeout(showEndCap5,250)}}]:[{ask:"Estación de Cádiz. ¿Adónde vas?",opts:[{t:"Volver a Granada",then:[{fn:()=>setTimeout(()=>goMap("granada",288,340,"down"),50)}]},{t:"Volver a Toledo",then:[{fn:()=>setTimeout(()=>goMap("toledo",288,340,"down"),50)}]},{t:"Volver a Madrid",then:[{fn:()=>setTimeout(()=>goMap("atocha",450,530,"up"),50)}]},{t:"Me quedo en Cádiz",then:[]}]}]},
  tribuna:{map:"oratorio",x:432,y:256,label:"Subir a la tribuna",mark:()=>S.q===38?"main":null,
-  act:()=>S.q===38?[N("La tribuna del Oratorio. Los diputados discutían de pie, con un papel en la mano."),L("diputado","Pasen, señoría. Se debate el artículo primero: ¿quién es la Nación?",1),{quiz:{h:"Artículo 1",q:"«La Nación española es la reunión de todos los españoles de ambos hemisferios». ¿Qué significa?",o:["Que solo cuentan los habitantes de la península","Que cuentan los españoles de la península y de América","Que España y Portugal forman un solo país","Que solo los diputados forman la Nación"],a:1,ok:"Incluía a los españoles de ambos lados del Atlántico. Era una idea muy audaz, aunque con muchas limitaciones.",ko:"No. «Ambos hemisferios» quiere decir dos lados del mundo."}},L("diputado","Artículo tercero: ¿dónde reside la soberanía?",2),{quiz:{h:"Artículo 3",q:"¿Dónde decía la Constitución que reside la soberanía?",o:["En el rey, por voluntad divina","En la Nación","En el Papa","En los nobles"],a:1,ok:"«En la Nación». Eso quería decir que el rey ya no podía hacer lo que quisiera con las leyes.",ko:"No. Es justo lo contrario del absolutismo."}},L("diputado","Y quién aplica las leyes en los juicios?",2),{quiz:{h:"Separación de poderes",q:"¿Quién aplicaba las leyes en los juicios civiles y criminales?",o:["El rey personalmente","Los tribunales establecidos por la ley","Los diputados","El ejército"],a:1,ok:"Los tribunales. La Constitución separaba el poder de hacer leyes, el de aplicarlas y el de ejecutarlas.",ko:"No. La idea era separar los poderes."}},N("Fuera, en la calle, suenan las campanas: la Constitución ya es ley."),{fn:()=>{note("cor");note("con");S.q=39;addXP(40)}}]:[N("La tribuna del Oratorio, vacía por hoy.")]},
+  act:()=>S.q===38?[N("La tribuna del Oratorio. Los diputados discutían de pie, con un papel en la mano."),L("diputado","Pase, señoría. Se debate el artículo primero: ¿quién es la Nación?",1),{quiz:{h:"Artículo 1",q:"«La Nación española es la reunión de todos los españoles de ambos hemisferios». ¿Qué significa?",o:["Que solo cuentan los habitantes de la península","Que cuentan los españoles de la península y de América","Que España y Portugal forman un solo país","Que solo los diputados forman la Nación"],a:1,ok:"Incluía a los españoles de ambos lados del Atlántico. Era una idea muy audaz, aunque con muchas limitaciones.",ko:"No. «Ambos hemisferios» quiere decir dos lados del mundo."}},L("diputado","Artículo tercero: ¿dónde reside la soberanía?",2),{quiz:{h:"Artículo 3",q:"¿Dónde decía la Constitución que reside la soberanía?",o:["En el rey, por voluntad divina","En la Nación","En el Papa","En los nobles"],a:1,ok:"«En la Nación». Eso quería decir que el rey ya no podía hacer lo que quisiera con las leyes.",ko:"No. Es justo lo contrario del absolutismo."}},L("diputado","¿Y quién aplica las leyes en los juicios?",2),{quiz:{h:"Separación de poderes",q:"¿Quién aplicaba las leyes en los juicios civiles y criminales?",o:["El rey personalmente","Los tribunales establecidos por la ley","Los diputados","El ejército"],a:1,ok:"Los tribunales. La Constitución separaba el poder de hacer leyes, el de aplicarlas y el de ejecutarlas.",ko:"No. La idea era separar los poderes."}},N("Fuera, en la calle, suenan las campanas: la Constitución ya es ley."),{fn:()=>{note("cor");note("con");S.q=39;addXP(40)}}]:[N("La tribuna del Oratorio, vacía por hoy.")]},
  camara:{map:"tavira",x:432,y:396,label:"Mirar la mesa",mark:()=>S.q===39?"main":null,
   act:()=>S.q===39?[N("En el techo, una lente. En la mesa blanca, la ciudad entera: tejados, mar y gente que pasa por la calle."),{ui:(nx,leave)=>showTavira(nx,leave)},L("lucia","Tres agentes de Áurea, vigilando el archivo desde el muelle. Y no saben que los veo.",3),{fn:()=>{note("tav");S.q=40;addXP(40)}}]:[N("La ciudad proyectada sobre la mesa: tejados, mar y barcos.")]},
  caja5:{map:"archivo",x:408,y:366,label:"Abrir caja",mark:()=>S.q===40?"main":null,
@@ -1346,9 +1346,18 @@ SIDES.push(
 Object.assign(MORE,{
  r31:{ord:1931,lab:"14 de abril de 1931",more:["Dos días antes, el 12 de abril, hubo elecciones municipales. En las grandes ciudades ganaron las candidaturas republicanas.","El 14 de abril se proclamó la Segunda República y el rey Alfonso XIII salió de España. En la Puerta del Sol se concentró mucha gente."],cur:"En diciembre de 1931 las Cortes aprobaron una nueva Constitución."},
  vf:{ord:1931.5,img:"cuadro-voto-femenino.webp",lab:"Octubre de 1931",more:["Durante el debate de la Constitución se discutió si las mujeres podían votar. Clara Campoamor defendió que sí, y que no había que esperar.","Otras diputadas, como Victoria Kent, pensaban que era mejor aplazarlo. El 1 de octubre de 1931 se aprobó el voto femenino."],cur:"Las mujeres votaron por primera vez en las elecciones generales de noviembre de 1933."},
- cu:{ord:1939,img:"cuadro-ciudad-universitaria.webp",lab:"1936–1939",more:["La Ciudad Universitaria de Madrid fue frente de combate durante la Guerra Civil y sus edificios quedaron muy dañados.","Madrid resistió casi toda la guerra. Las tropas de Franco entraron en la capital a finales de marzo de 1939."]},
+ cu6:{ord:1939,img:"cuadro-ciudad-universitaria.webp",lab:"1936–1939",more:["La Ciudad Universitaria de Madrid fue frente de combate durante la Guerra Civil y sus edificios quedaron muy dañados.","Madrid resistió casi toda la guerra. Las tropas de Franco entraron en la capital a finales de marzo de 1939."]},
  e77:{ord:1977,img:"cuadro-elecciones-1977.webp",lab:"15 de junio de 1977",more:["Fueron las primeras elecciones generales libres desde 1936. Se presentaron partidos de muy distintas ideas, algunos legalizados pocos meses antes.","De ellas salieron unas Cortes que redactaron la Constitución."]},
  c78:{ord:1978,img:"cuadro-constitucion-1978.webp",lab:"6 de diciembre de 1978",more:["La Constitución se sometió a referéndum el 6 de diciembre de 1978 y la aprobó una amplia mayoría.","Estableció una monarquía parlamentaria, derechos y libertades, y un Estado dividido en comunidades autónomas."]}
+});
+Object.assign(MORE,{
+ lem:{ord:1350.1,lab:"Siglos XIII–XV",more:["Los artesanos lo tallaban en yeso una y otra vez, mezclado con hojas, estrellas y poemas."]},
+ ame5:{ord:1717,lab:"Siglo XVIII",more:["En 1717 la Casa de la Contratación, que controlaba el comercio con América, se trasladó de Sevilla a Cádiz."]},
+ pep:{ord:1812.1,lab:"19 de marzo de 1812",img:"cuadro-la-pepa.webp",more:["En español, Pepe es la forma familiar de José, y Pepa, la de Josefa. Como «Constitución» es una palabra femenina, se quedó con Pepa."]},
+ fu:{ord:1936,lab:"Método",img:"cuadro-ciudad-universitaria.webp",more:["Tres preguntas ayudan siempre: quién lo escribió, cuándo y para quién."]},
+ prim:{ord:1936.1,lab:"Método",more:["Una misma obra puede ser las dos cosas: un libro de 1950 sobre los romanos es fuente secundaria sobre Roma, pero primaria para saber qué pensaba la gente en 1950."]},
+ dic:{ord:1939.5,lab:"1939–1975",more:["Los partidos políticos estaban prohibidos, había censura en la prensa y mucha gente fue encarcelada o tuvo que exiliarse."]},
+ tr:{ord:1976,lab:"1975–1978",img:"cuadro-elecciones-1977.webp",more:["La Ley para la Reforma Política se votó en referéndum el 15 de diciembre de 1976 y abrió la puerta a unas elecciones libres."]}
 });
 Object.assign(NOTES,{
  r31:{k:"Segunda República",h:"El 14 de abril de 1931",p:"Tras las elecciones municipales del 12 de abril, el 14 se proclamó la Segunda República y Alfonso XIII abandonó España."},
@@ -1439,10 +1448,11 @@ function showEpilogo6(){
 
 const WHO={narr:"",lucia:"Lucía"};for(const k in NPCS)WHO[k]=NPCS[k].name;
 
+
 // ================= motor =================
 let W=0,H=0,DPR=1,Z=1,camX=0,camY=0,busy=true,moving=false,T=0;
-function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+"px";cv.style.height=H+"px";Z=W<520?.85:W<900?1.1:1.25}
-addEventListener("resize",resize);resize();
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+"px";cv.style.height=H+"px";if(listo)ponZoom()}
+let listo=false;addEventListener("resize",()=>{resize();camSnap()});resize();Z=W<520?.9:W<900?1.1:1.25;
 
 const keys={};
 addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(e.key.toLowerCase())||e.key===" ")e.preventDefault();
@@ -1489,7 +1499,7 @@ function update(dt){
 const P=()=>({x:S.x,y:S.y});
 
 function goMap(to,x,y,dir){busy=true;const f=document.getElementById("fade");f.style.opacity=1;
- setTimeout(()=>{S.map=to;S.x=x;S.y=y;S.dir=dir;camSnap();f.style.opacity=0;busy=false;save();place(MAPS[to].name);
+ setTimeout(()=>{S.map=to;S.x=x;S.y=y;S.dir=dir;ponZoom();camSnap();son.lugar(to);son.puerta();f.style.opacity=0;busy=false;save();place(MAPS[to].name);
   if(!S.post.includes(to)){S.post.push(to);setTimeout(()=>toast(`Postal nueva: ${POSTS[to].t} (en el cuaderno)`),900)}},230)}
 
 // interacción
@@ -1518,21 +1528,23 @@ function tgtPoint(){const q=QUESTS[S.q];if(!q)return null;let t=q.tg[S.map];
  if(typeof t==="string"){const o=NPCS[t]||ITEMS[t];return{x:o.x,y:o.y-(NPCS[t]?70:30)}}return{x:t[0],y:t[1]}}
 
 function draw(){
- const g=cx;g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle=S.map==="madrid"?"#7cc46a":"#3b3550";g.fillRect(0,0,W,H);
+ const g=cx;g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle=interior(S.map)?"#241d2c":"#28402c";g.fillRect(0,0,W,H);
  g.setTransform(DPR*Z,0,0,DPR*Z,-camX*DPR*Z,-camY*DPR*Z);
- const tiled=drawTiles(g,MAPS[S.map]);if(!tiled){if(!FLOORS[S.map]){g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle="#3b3550";g.fillRect(0,0,W,H);Tx(g,"Cargando…",W/2,H/2,22,"#fff8e7");return}FLOORS[S.map](g,T)}
- const list=tiled?[]:(DECOR[S.map]||(()=>[]))(T).slice();
+ const tiled=drawTiles(g,MAPS[S.map]);if(!tiled){if(!FLOORS[S.map]||FILES.length){g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle="#3b3550";g.fillRect(0,0,W,H);Tx(g,"Cargando…",W/2,H/2,22,"#fff8e7");return}FLOORS[S.map](g,T)}
+ if(tiled)agua(g);
+ const list=tiled?[]:(DECOR[S.map]||(()=>[]))(T).slice();if(tiled){objetos(list);vida(list)}
+ for(const p of polvo){g.globalAlpha=p.t*1.3;g.fillStyle="#efe2c4";g.fillRect(p.x-2,p.y-2,4,4);g.globalAlpha=1}
  for(const k in NPCS){const n=NPCS[k];if(n.map!==S.map||(n.show&&!n.show()))continue;list.push([n.y,g=>actor(g,n.x,n.y,n.look,n.dir,T+n.x,false)])}
  for(const k in ITEMS){const it=ITEMS[k];if(it.map!==S.map||(it.show&&!it.show()))continue;if(k==="llavero")list.push([it.y,g=>{Ci(g,it.x,it.y-4,7,null,"#ffcf4a",3);R(g,it.x+2,it.y-6,12,4,1,"#ffcf4a",INK,1.5)}])}
  list.push([S.y,g=>actor(g,S.x,S.y,"lucia",S.dir,T,moving)]);
- list.sort((a,b)=>a[0]-b[0]);for(const[,f]of list)f(g);
- drawOver(g,MAPS[S.map]);
+ drawOver(g,MAPS[S.map]);list.sort((a,b)=>a[0]-b[0]);for(const[,f]of list)f(g);
+ if(tiled)luces(g);
  // marcas
  const bounce=Math.sin(T*4)*3;
  for(const k in NPCS){const n=NPCS[k];if(n.map!==S.map||(n.show&&!n.show()))continue;const m=n.mark();if(m)star(g,n.x,n.y-78+bounce,m==="main"?"#ffcf4a":"#5bc0eb")}
  for(const k in ITEMS){const it=ITEMS[k];if(it.map!==S.map||(it.show&&!it.show()))continue;const m=it.mark();if(m)star(g,it.x,it.y-40+bounce,m==="main"?"#ffcf4a":"#5bc0eb")}
  // flecha de objetivo
- const tp=tgtPoint();g.setTransform(DPR,0,0,DPR,0,0);
+ const tp=tgtPoint();g.setTransform(DPR,0,0,DPR,0,0);if(tiled)clima(g);
  if(tp&&!busy){const sx=(tp.x-camX)*Z,sy=(tp.y-camY)*Z;const m=40,inside=sx>m&&sx<W-m&&sy>110&&sy<H-150;
   if(inside){g.save();g.translate(sx,sy-24+bounce);g.beginPath();g.moveTo(-11,-14);g.lineTo(11,-14);g.lineTo(0,2);g.closePath();g.fillStyle="#ffcf4a";g.fill();g.lineWidth=3;g.strokeStyle=INK;g.stroke();g.restore()}
   else{const px=(S.x-camX)*Z,py=(S.y-30-camY)*Z,a=Math.atan2(sy-py,sx-px);const ex=Math.max(m,Math.min(W-m,W/2+Math.cos(a)*W)),ey=Math.max(120,Math.min(H-160,H/2+Math.sin(a)*H));
@@ -1541,7 +1553,7 @@ function draw(){
 }
 
 let last=performance.now();
-function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;try{update(dt);camFollow(dt);if(!(modalOn&&document.querySelector("#dc,#ac")))draw()}catch(e){console.error(e)}requestAnimationFrame(loop)}
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;try{update(dt);ambiente(dt);camFollow(dt);if(!(modalOn&&document.querySelector("#dc,#ac")))draw()}catch(e){console.error(e)}requestAnimationFrame(loop)}
 
 // ================= interfaz =================
 const $=s=>document.querySelector(s);
@@ -1559,10 +1571,10 @@ function hud(){const q=QUESTS[S.q];$("#qTitle").textContent=(S.q<5?"Prólogo · 
 
 // diálogo
 let dlgOn=false,dlgDone=null,typing=null,full="";
-function drawPortrait(k,e=0){const c=$("#por"),g=c.getContext("2d");g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,144,144);const im=art("retrato-"+k+".webp");if(im){const w=im.width/2,h=im.height/2;g.imageSmoothingEnabled=false;g.drawImage(im,(e%2)*w,Math.floor(e/2)*h,w,h,0,0,144,144);return}if(!LOOK[k])return;drawChar(g,72,225,LOOK[k],"down",0,false,3.3)}
-function say(who,text,done,e=0){dlgOn=true;dlgDone=done;const d=$("#dlg");d.classList.add("on");d.classList.toggle("narr",who==="narr");$("#dWho").textContent=WHO[who]||"";drawPortrait(who,e);$("#dCh").innerHTML="";$("#dMore").style.display="";
+function drawPortrait(k,e=0){const c=$("#por"),g=c.getContext("2d");g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,144,144);const im=art("retrato-"+k+".webp");if(im){const w=im.width/2,h=im.height/2;g.imageSmoothingEnabled=false;g.drawImage(im,(e%2)*w,Math.floor(e/2)*h,w,h,0,0,144,144);return}if(FILES.includes("retrato-"+k+".webp")){const q=say.n;trae("retrato-"+k+".webp").then(()=>{if(q===say.n&&art("retrato-"+k+".webp"))drawPortrait(k,e)});return}if(!LOOK[k])return;drawChar(g,72,225,LOOK[k],"down",0,false,3.3)}
+function say(who,text,done,e=0){say.n=(say.n||0)+1;dlgOn=true;dlgDone=done;const d=$("#dlg");d.classList.add("on");d.classList.toggle("narr",who==="narr");$("#dWho").textContent=WHO[who]||"";drawPortrait(who,e);$("#dCh").innerHTML="";$("#dMore").style.display="";
  full=text;let i=0;const el=$("#dSay");el.textContent="";clearInterval(typing);
- typing=setInterval(()=>{i+=2;el.textContent=full.slice(0,i);if(i>=full.length){clearInterval(typing);typing=null}},18)}
+ const vz=who==="narr"?0:voz(who);let vi=0;typing=setInterval(()=>{i+=2;if(vz&&vi++%3===0)son.letra(vz+Math.random()*40);el.textContent=full.slice(0,i);if(i>=full.length){clearInterval(typing);typing=null}},18)}
 function dlgTap(){if(!dlgOn||$("#dCh").children.length)return;if(typing){clearInterval(typing);typing=null;$("#dSay").textContent=full;return}const f=dlgDone;dlgDone=null;f&&f()}
 $("#dlg").addEventListener("click",dlgTap);
 function ask(who,text,opts,cb){say(who,text,null);setTimeout(()=>{if(typing){clearInterval(typing);typing=null;$("#dSay").textContent=full}},0);$("#dMore").style.display="none";
@@ -1590,7 +1602,7 @@ let modalOn=false,modalClose=null;
 function openM(html,onClose){modalOn=true;modalClose=onClose||null;$("#mbox").innerHTML=html;$("#modal").classList.add("on");$("#mbox").scrollTop=0}
 function closeM(){modalOn=false;modalClose=null;$("#modal").classList.remove("on")}
 function showDoc(d,done){
- const pic=d.img&&art(d.img)?`<img src="assets/${d.img}" alt="" style="display:block;width:100%;border:3px solid #2a2238;border-radius:6px;margin:0 0 10px;image-rendering:pixelated">`:"";
+ const pic=d.img&&(art(d.img)||FILES.includes(d.img))?`<img src="assets/${d.img}" alt="" style="display:block;width:100%;border:3px solid #2a2238;border-radius:6px;margin:0 0 10px;image-rendering:pixelated">`:"";
  openM(`<div class="paper ${d.hand?"hand":""}">${pic}<div class="sig"><span>${esc(d.sig[0])}</span><span>${esc(d.sig[1])}</span></div><h3>${esc(d.h)}</h3>${d.p.map(p=>`<p>${esc(p)}</p>`).join("")}${d.mg?`<div class="mg">Al margen: ${esc(d.mg)}</div>`:""}</div><div id="stp"></div><div class="row"><button class="b" id="dOk">${d.note&&!S.notes.includes(d.note)?"Anotar en el cuaderno":"Seguir"}</button></div>`);
  const b=$("#dOk");const fin=()=>{closeM();done()};
  if(d.note&&!S.notes.includes(d.note))b.onclick=()=>{note(d.note);$("#stp").innerHTML='<span class="stamp">Anotado en el cuaderno</span>';b.textContent="Seguir";b.onclick=fin};else{if(d.note)$("#stp").innerHTML='<span class="stamp">Ya está en tu cuaderno</span>';b.onclick=fin}}
@@ -1633,10 +1645,10 @@ function openNB(){if(dlgOn)return;const wasBusy=busy;busy=true;setCtl(false);
   const seen=S.seen||[];
   let fic=S.notes.length?`<p style="font-size:14px;margin:0 0 6px">Ordenadas de la más antigua a la más reciente. Toca una para leerla entera.</p>`+order.map(id=>`<button class="ent fbtn" data-n="${id}"><div class="k">${esc(NOTES[id].k)}${MORE[id]?" · "+esc(MORE[id].lab||yr(MORE[id].ord)):""}${seen.includes(id)?"":'<span class="nw">★ Nueva</span>'}</div><h4>${esc(NOTES[id].h)}</h4><p>${esc(NOTES[id].p)}</p></button>`).join(""):'<p>Aún no tienes fichas. Lee documentos y habla con la gente.</p>';
   if(nbTab.startsWith("f:")){const id=nbTab.slice(2),N2=NOTES[id],M=MORE[id]||{};if(!seen.includes(id)){S.seen=[...seen,id];save();hud()}
-   fic=`<button class="b alt" id="fBack" style="padding:6px 12px;font-size:14px;margin-bottom:8px">‹ Todas las fichas</button><div class="paper">${M.img&&art(M.img)?`<img src="assets/${M.img}" alt="" style="display:block;width:100%;border:3px solid #2a2238;border-radius:6px;margin:0 0 10px">`:""}<div class="sig"><span>${esc(N2.k)}</span><span>${M.ord!==undefined?esc(M.lab||yr(M.ord)):""}</span></div><h3>${esc(N2.h)}</h3><p>${esc(N2.p)}</p>${(M.more||[]).map(p=>`<p>${esc(p)}</p>`).join("")}${M.cur?`<div class="mg">Curiosidad: ${esc(M.cur)}</div>`:""}</div>`}
+   fic=`<button class="b alt" id="fBack" style="padding:6px 12px;font-size:14px;margin-bottom:8px">‹ Todas las fichas</button><div class="paper">${M.img&&(art(M.img)||FILES.includes(M.img))?`<img src="assets/${M.img}" alt="" style="display:block;width:100%;border:3px solid #2a2238;border-radius:6px;margin:0 0 10px">`:""}<div class="sig"><span>${esc(N2.k)}</span><span>${M.ord!==undefined?esc(M.lab||yr(M.ord)):""}</span></div><h3>${esc(N2.h)}</h3><p>${esc(N2.p)}</p>${(M.more||[]).map(p=>`<p>${esc(p)}</p>`).join("")}${M.cur?`<div class="mg">Curiosidad: ${esc(M.cur)}</div>`:""}</div>`}
   const pos=`<div class="posts">${Object.keys(POSTS).map(k=>S.post.includes(k)?`<div class="post"><canvas data-post="${k}" width="320" height="200"></canvas><b>${esc(POSTS[k].t)}</b><small>${esc(POSTS[k].d)}</small></div>`:`<div class="post no">¿?</div>`).join("")}</div>`;
   openM(`<div class="kick">Lucía · ${esc(rankOf(S.xp))} · ${S.xp} de experiencia</div><h2>Cuaderno</h2><div class="tabs" role="tablist"><button role="tab" data-t="mis" aria-selected="${nbTab==="mis"}">Misiones</button><button role="tab" data-t="fic" aria-selected="${nbTab==="fic"||nbTab.startsWith("f:")}">Fichas (${S.notes.length})</button><button role="tab" data-t="pos" aria-selected="${nbTab==="pos"}">Postales</button></div>${nbTab==="mis"?mis:(nbTab==="fic"||nbTab.startsWith("f:"))?fic:pos}<p style="font-size:13px;opacity:.7;margin-top:10px">Las fichas son historia real. La trama de Elena es ficción.</p><div class="row"><button class="b" id="nbX">Cerrar</button></div>`,close);
-  document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{nbTab=b.dataset.t;render()});document.querySelectorAll(".fbtn").forEach(b=>b.onclick=()=>{nbTab="f:"+b.dataset.n;render();$("#mbox").scrollTop=0});const fb=$("#fBack");if(fb)fb.onclick=()=>{nbTab="fic";render()};document.querySelectorAll("canvas[data-post]").forEach(c=>{const P2=POSTS[c.dataset.post],im=art(P2.src),g=c.getContext("2d");if(!im){g.fillStyle="#e9dcc0";g.fillRect(0,0,320,200);return}g.imageSmoothingEnabled=false;if(P2.sepia)g.filter="sepia(1) contrast(.9)";const[x,y,w,h]=P2.c,sc=Math.max(320/w,200/h);g.drawImage(im,x,y,w,h,(320-w*sc)/2,(200-h*sc)/2,w*sc,h*sc)});$("#nbX").onclick=close};
+  document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{nbTab=b.dataset.t;render()});document.querySelectorAll(".fbtn").forEach(b=>b.onclick=()=>{nbTab="f:"+b.dataset.n;render();$("#mbox").scrollTop=0});const fb=$("#fBack");if(fb)fb.onclick=()=>{nbTab="fic";render()};document.querySelectorAll("canvas[data-post]").forEach(c=>{const P2=POSTS[c.dataset.post],im=art(P2.src),g=c.getContext("2d");if(!im){g.fillStyle="#e9dcc0";g.fillRect(0,0,320,200);return}g.imageSmoothingEnabled=false;if(P2.sepia)g.filter="sepia(1) contrast(.9)";const[x,y,w,h]=P2.c,sc=Math.max(320/w,200/h);g.drawImage(im,x,y,w,h,(320-w*sc)/2,(200-h*sc)/2,w*sc,h*sc);const ob=art("objetos.webp"),X0=(320-w*sc)/2,Y0=(200-h*sc)/2;if(ob&&P2.map)for(const[k,ox,oy]of(DECO2.D[P2.map]||[]).slice().sort((a,b)=>a[2]-b[2])){const[a,b,ow,oh]=DECO2.A[k];g.drawImage(ob,a,b,ow,oh,X0+(ox/1.5-ow/2-x)*sc,Y0+(oy/1.5-oh-y)*sc,ow*sc,oh*sc)}});$("#nbX").onclick=close};
  const close=()=>{closeM();busy=wasBusy;setCtl(true)};render()}
 $("#nbBtn").addEventListener("click",()=>{if(!busy)openNB()});
 
@@ -1645,10 +1657,12 @@ function showEnd(){busy=true;setCtl(false);
  $("#eK").onclick=()=>{closeM();busy=false;setCtl(true);hud()};$("#eMap").onclick=()=>{closeM();openCMap()};$("#eGo").onclick=()=>{closeM();busy=false;setCtl(true);startCap1()}}
 
 // ================= imágenes (pixel art) =================
-// Los archivos van en assets/ y se listan en assets/manifest.json. Si falta alguno, se usa el dibujo por código.
+// Los archivos van en assets/ y se listan en assets/lista-2.json. Si falta alguno, se usa el dibujo por código.
 const ART={};
 const KEYED=/^$/;           // a estos se les quita el fondo plano
-function art(f){return ART[f]||null}
+let FILES=[];const PIDE={};
+function trae(f){return PIDE[f]||(PIDE[f]=new Promise(ok=>{const im=new Image();im.onload=()=>{ART[f]=im;ok()};im.onerror=()=>ok();im.src="assets/"+f}))}
+function art(f){if(ART[f])return ART[f];if(f&&FILES.includes(f))trae(f);return null}
 function keyOut(im){
  const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext("2d");g.drawImage(im,0,0);
  const W2=c.width,H2=c.height,d=g.getImageData(0,0,W2,H2),p=d.data;
@@ -1661,28 +1675,30 @@ function keyOut(im){
  g.putImageData(d,0,0);return c}
 let artReady=false;
 async function loadArt(){
- let files=[];try{const r=await fetch("assets/manifest.json",{cache:"no-store"});if(r.ok)files=(await r.json()).files||[]}catch(e){}
- await Promise.all(files.map(f=>new Promise(ok=>{const im=new Image();im.onload=()=>{try{ART[f]=KEYED.test(f)?keyOut(im):im}catch(e){ART[f]=im}ok()};im.onerror=()=>ok();im.src="assets/"+f})));
- artReady=true;applyArt();document.querySelectorAll("#tBtns .b").forEach(b=>{b.disabled=false;if(b.dataset.lbl)b.textContent=b.dataset.lbl})}
+ try{const r=await fetch("assets/lista-2.json",{cache:"no-store"});if(r.ok)FILES=(await r.json()).files||[]}catch(e){}
+ const hay=f=>FILES.includes(f);await Promise.all(["portada.webp","logo.webp"].filter(hay).map(trae));applyArt();
+ await Promise.all(["personajes-2.png","objetos.webp","retrato-lucia.webp","retrato-nuria.webp",MAPS[S.map].art.ground].filter(hay).map(trae));
+ (async()=>{const cerca=MAPS[S.map].doors.map(d=>MAPS[d.to].art.ground),cola=[...cerca,...FILES.filter(f=>/suelo/.test(f)),...FILES].filter((f,i,l)=>hay(f)&&l.indexOf(f)===i);for(let i=0;i<cola.length;i+=5)await Promise.all(cola.slice(i,i+5).map(trae))})();
+ artReady=true;document.querySelectorAll("#tBtns .b").forEach(b=>{b.disabled=false;if(b.dataset.lbl)b.textContent=b.dataset.lbl})}
 function applyArt(){
- const t=document.getElementById("title");if(!t)return;
+ const t=document.getElementById("title");if(!t||t.classList.contains("art"))return;
  if(art("portada.webp")){t.classList.add("art");t.style.backgroundImage='url("assets/portada.webp")'}
  if(art("logo.webp")){t.classList.add("haslogo");const im=document.createElement("img");im.className="logoTop";im.alt="El Archivo Vallejo";im.src="assets/logo.webp";t.prepend(im)}}
 
 // Hojas de sprites de personajes. Se rellenan cuando llegue el paquete:
-// lucia:{src:"personajes.png",fw:16,fh:24,scale:3,frames:4,rows:{down:0,left:1,right:2,up:3},col:0}
-const SHEETS={elena:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:136,left:137,right:138,up:139}},quiosquera:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:140,left:141,right:142,up:143}},mercedes:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:144,left:145,right:146,up:147}},bibliotecario:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:148,left:149,right:150,up:151}},ujier:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:152,left:153,right:154,up:155}},diputada:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:156,left:157,right:158,up:159}},vecino6:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:160,left:161,right:162,up:163}},estudiante6:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:164,left:165,right:166,up:167}},marcos7:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:16,left:17,right:18,up:19}},salazar7:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:84,left:85,right:86,up:87}},aixa:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:100,left:101,right:102,up:103}},guiacap:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:104,left:105,right:106,up:107}},tetero:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:108,left:109,right:110,up:111}},carmen:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:112,left:113,right:114,up:115}},rocio:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:116,left:117,right:118,up:119}},centinela:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:120,left:121,right:122,up:123}},diputado:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:124,left:125,right:126,up:127}},comerciante:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:128,left:129,right:130,up:131}},vecina2:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:132,left:133,right:134,up:135}},marcos5:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:16,left:17,right:18,up:19}},marcos6:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:16,left:17,right:18,up:19}},samuel:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:80,left:81,right:82,up:83}},salazar:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:84,left:85,right:86,up:87}},pilar:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:88,left:89,right:90,up:91}},espadero:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:92,left:93,right:94,up:95}},vecina:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:96,left:97,right:98,up:99}},marcos4:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:16,left:17,right:18,up:19}},julia:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:64,left:65,right:66,up:67}},actor:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:68,left:69,right:70,up:71}},vigilante:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:72,left:73,right:74,up:75}},turista2:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:76,left:77,right:78,up:79}},marcos3:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:16,left:17,right:18,up:19}},marcos2:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:16,left:17,right:18,up:19}},lucia:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:0,left:1,right:2,up:3}},ivan:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:4,left:5,right:6,up:7}},estudiante:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:8,left:9,right:10,up:11}},turista:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:12,left:13,right:14,up:15}},marcos:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:16,left:17,right:18,up:19}},andres:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:20,left:21,right:22,up:23}},barquillero:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:24,left:25,right:26,up:27}},chema:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:28,left:29,right:30,up:31}},taquillero:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:32,left:33,right:34,up:35}},nuria:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:36,left:37,right:38,up:39}},teo:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:40,left:41,right:42,up:43}},peregrina:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:44,left:45,right:46,up:47}},guia:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:48,left:49,right:50,up:51}},voluntario:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:52,left:53,right:54,up:55}},recepcion:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:56,left:57,right:58,up:59}},ines:{src:"personajes.png",fw:16,fh:16,scale:3,frames:4,rows:{down:60,left:61,right:62,up:63}}};
+// lucia:{src:"personajes-2.png",fw:16,fh:24,scale:3,frames:4,rows:{down:0,left:1,right:2,up:3},col:0}
+const SHEETS={elena:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:136,left:137,right:138,up:139}},quiosquera:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:140,left:141,right:142,up:143}},mercedes:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:144,left:145,right:146,up:147}},bibliotecario:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:148,left:149,right:150,up:151}},ujier:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:152,left:153,right:154,up:155}},diputada:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:156,left:157,right:158,up:159}},vecino6:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:160,left:161,right:162,up:163}},estudiante6:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:164,left:165,right:166,up:167}},marcos7:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:16,left:17,right:18,up:19}},salazar7:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:84,left:85,right:86,up:87}},aixa:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:100,left:101,right:102,up:103}},guiacap:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:104,left:105,right:106,up:107}},tetero:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:108,left:109,right:110,up:111}},carmen:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:112,left:113,right:114,up:115}},rocio:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:116,left:117,right:118,up:119}},centinela:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:120,left:121,right:122,up:123}},diputado:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:124,left:125,right:126,up:127}},comerciante:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:128,left:129,right:130,up:131}},vecina2:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:132,left:133,right:134,up:135}},marcos5:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:16,left:17,right:18,up:19}},marcos6:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:16,left:17,right:18,up:19}},samuel:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:80,left:81,right:82,up:83}},salazar:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:84,left:85,right:86,up:87}},pilar:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:88,left:89,right:90,up:91}},espadero:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:92,left:93,right:94,up:95}},vecina:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:96,left:97,right:98,up:99}},marcos4:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:16,left:17,right:18,up:19}},julia:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:64,left:65,right:66,up:67}},actor:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:68,left:69,right:70,up:71}},vigilante:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:72,left:73,right:74,up:75}},turista2:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:76,left:77,right:78,up:79}},marcos3:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:16,left:17,right:18,up:19}},marcos2:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:16,left:17,right:18,up:19}},lucia:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:0,left:1,right:2,up:3}},ivan:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:4,left:5,right:6,up:7}},estudiante:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:8,left:9,right:10,up:11}},turista:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:12,left:13,right:14,up:15}},marcos:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:16,left:17,right:18,up:19}},andres:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:20,left:21,right:22,up:23}},barquillero:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:24,left:25,right:26,up:27}},chema:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:28,left:29,right:30,up:31}},taquillero:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:32,left:33,right:34,up:35}},nuria:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:36,left:37,right:38,up:39}},teo:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:40,left:41,right:42,up:43}},peregrina:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:44,left:45,right:46,up:47}},guia:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:48,left:49,right:50,up:51}},voluntario:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:52,left:53,right:54,up:55}},recepcion:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:56,left:57,right:58,up:59}},ines:{src:"personajes-2.png",fw:16,fh:16,scale:3,frames:4,rows:{down:60,left:61,right:62,up:63}}};
 function actor(g,x,y,look,dir,t,mv){
  const sh=SHEETS[look],im=sh&&art(sh.src);
  if(!im)return drawChar(g,x,y,LOOK[look],dir,t,mv);
  const f=mv?Math.floor(t*8)%sh.frames:0,row=sh.rows[dir]??0,sc=sh.scale||3;
  El(g,x,y,13,4.5,"rgba(42,34,56,.22)",null);
- g.imageSmoothingEnabled=false;g.drawImage(im,((sh.col||0)+f)*sh.fw,row*sh.fh,sh.fw,sh.fh,Math.round(x-sh.fw*sc/2),Math.round(y-sh.fh*sc+2),sh.fw*sc,sh.fh*sc)}
+ g.imageSmoothingEnabled=false;g.drawImage(im,((sh.col||0)+f)*sh.fw*2,row*sh.fh*2,sh.fw*2,sh.fh*2,Math.round(x-sh.fw*sc/2),Math.round(y-sh.fh*sc+2),sh.fw*sc,sh.fh*sc)}
 
 // Mapas por casillas. Formato previsto en MAPS[x].tiles:
 // {src:"tiles.png",ts:16,scale:3,cols:27,gap:1,layers:[[[...fila],...],...],walls:[[x,y,w,h],...]}
 function drawTiles(g,m){
- const A=m.art,ig=A&&art(A.ground);if(ig){g.imageSmoothingEnabled=false;g.fillStyle="#3fcf9e";g.fillRect(0,0,m.w,m.h);g.drawImage(ig,0,0,ig.width*A.scale,ig.height*A.scale);return true}
+ const A=m.art,ig=A&&art(A.ground);if(ig){g.imageSmoothingEnabled=false;g.drawImage(ig,0,0,ig.width*A.scale,ig.height*A.scale);return true}
  const T0=m.tiles,im=T0&&art(T0.src);if(!im)return false;
  const ts=T0.ts,sc=T0.scale||3,gap=T0.gap||0,cols=T0.cols;g.imageSmoothingEnabled=false;
  for(const L of T0.layers)for(let r=0;r<L.length;r++)for(let c=0;c<L[r].length;c++){const i=L[r][c];if(i<0)continue;
@@ -1696,7 +1712,104 @@ function painting(g,x,y,w,h,img){
  else if(img!=="cuadro-tiempo.webp"){g.fillStyle="#cfe3e8";g.fillRect(ix,iy,iw,ih);g.fillStyle="#e9d59a";g.fillRect(ix,iy+ih*.62,iw,ih*.38);g.fillStyle="#9b8763";g.beginPath();g.moveTo(ix,iy+ih*.66);g.lineTo(ix+iw*.35,iy+ih*.3);g.lineTo(ix+iw*.6,iy+ih*.66);g.fill();g.fillStyle="#ffcf4a";g.fillRect(ix+iw*.72,iy+ih*.18,8,8)}
  else{g.fillStyle="#f3e6c4";g.fillRect(ix,iy,iw,ih);g.fillStyle="#6b4428";g.fillRect(ix+6,iy+ih/2,iw-12,3);[0,.22,.42,.8,.95].forEach((f,i)=>{g.fillStyle=["#8a5a36","#8a5a36","#8a5a36","#c2504d","#4f6fb0"][i];g.fillRect(ix+6+f*(iw-18),iy+ih/2-4,7,11)})}
  g.fillStyle="#d9b26a";g.fillRect(x+w/2-10,y+h+3,20,5)}
-function drawOver(g,m){const A=m.art;if(!A||!art(A.ground))return;for(const[x,y,w,h,img]of A.paintings||[])painting(g,x,y,w,h,img);const io=A.over&&art(A.over);g.imageSmoothingEnabled=false;if(io)g.drawImage(io,0,0,io.width*A.scale,io.height*A.scale);for(const[t,x,y,z]of A.labels||[])sign(g,t,x,y,z)}
+function drawOver(g,m){const A=m.art;if(!A||!art(A.ground))return;for(const[x,y,w,h,img]of A.paintings||[])painting(g,x,y,w,h,img);const io=A.over&&art(A.over);g.imageSmoothingEnabled=false;if(io)g.drawImage(io,0,0,io.width*A.scale,io.height*A.scale);for(const[t,x,y,z]of A.labels||[])sign(g,t,x,y,z+1)}
+
+
+// ================= GRÁFICOS NUEVOS, VIDA Y SONIDO (diciembre 2026) =================
+// Los mapas salen de build/ciudades.py y build/salas.py (32 px por casilla). DECO2: objetos con profundidad y zonas de agua.
+const DECO2={"A":{"palmera1":[0,0,64,86],"palmera2":[65,0,64,86],"palmera3":[130,0,64,86],"cipres1":[195,0,26,84],"cipres2":[222,0,26,84],"cipres3":[249,0,26,84],"pino2":[276,0,48,76],"pino1":[325,0,48,76],"pino3":[374,0,48,76],"olivo3":[423,0,60,68],"olivo2":[0,87,60,68],"olivo1":[61,87,60,68],"encina3":[122,87,60,68],"encina1":[183,87,60,68],"encina2":[244,87,60,68],"otono1":[305,87,60,68],"otono2":[366,87,60,68],"otono3":[427,87,60,68],"cerezo1":[0,156,60,68],"farola1":[61,156,20,64],"kiosco1":[82,156,58,64],"col11":[141,156,26,62],"col21":[168,156,26,62],"tienda1":[195,156,64,60],"tienda21":[260,156,64,60],"parada1":[325,156,52,58],"naranjo3":[378,156,46,56],"naranjo1":[425,156,46,56],"naranjo2":[0,225,46,56],"estatua1":[47,225,26,56],"metro1":[74,225,30,52],"mesa1":[105,225,66,34],"cartel1":[172,225,26,30],"barca1":[199,225,58,30],"arbusto3":[258,225,34,26],"arbusto2":[293,225,34,26],"arbusto1":[328,225,34,26],"rosal2":[363,225,34,26],"rosal1":[398,225,34,26],"rosal3":[433,225,34,26],"cubos1":[0,282,44,26],"banco1":[45,282,36,24],"roca1":[82,282,32,24]},"D":{"toledo":[["cipres1",72,188],["cipres2",456,140],["olivo3",936,188],["cipres1",1368,380],["cipres2",72,524],["naranjo3",600,764],["naranjo1",840,764],["olivo2",72,908],["arbusto3",504,906],["olivo1",1272,908],["arbusto2",264,1100],["cipres3",1032,1100],["arbusto1",1320,1100],["olivo2",1368,716],["farola1",504,428],["farola1",936,476],["farola1",552,716],["farola1",888,716],["cartel1",888,306],["cartel1",888,882],["cipres2",332,1198],["cipres1",876,1198],["olivo2",954,1198],["encina3",1136,1198],["olivo1",734,1200],["encina1",1050,1200],["encina2",1089,1200],["olivo2",1317,1200],["olivo1",1407,1202],["cipres2",375,1203],["olivo2",417,1203],["encina3",916,1203],["cipres3",18,1204],["encina3",64,1204],["olivo3",105,1204],["encina2",510,1204],["encina1",552,1204],["olivo2",696,1204],["olivo1",822,1204],["encina3",1370,1204],["olivo2",144,1206],["cipres3",190,1206],["olivo3",459,1206],["cipres1",246,1208],["encina3",285,1208],["cipres3",596,1208],["cipres2",645,1208],["olivo1",782,1208],["encina2",1006,1208],["cipres1",1190,1208],["olivo2",1226,1208],["olivo3",1281,1208]],"granada":[["cipres1",72,188],["cipres2",456,188],["cipres3",1368,380],["cipres1",72,524],["naranjo2",600,764],["naranjo3",840,764],["cipres1",72,908],["rosal2",504,906],["naranjo3",1272,908],["rosal1",264,1100],["cipres2",1032,1100],["rosal3",1320,1100],["cipres1",1368,716],["farola1",504,428],["farola1",936,476],["farola1",552,716],["farola1",888,716],["cartel1",456,498],["cartel1",888,882],["cipres3",148,1198],["cipres2",194,1198],["cipres2",242,1198],["encina2",381,1198],["cipres1",958,1198],["cipres3",1090,1198],["cipres1",693,1200],["cipres3",1188,1200],["naranjo3",471,1202],["cipres1",642,1202],["naranjo2",915,1202],["naranjo1",1275,1202],["cipres3",1410,1202],["encina2",16,1203],["cipres2",290,1203],["cipres3",506,1203],["naranjo2",594,1203],["cipres1",1000,1203],["naranjo2",1318,1203],["cipres2",66,1204],["cipres2",735,1204],["cipres2",868,1204],["cipres3",1136,1204],["encina2",111,1206],["naranjo1",423,1206],["cipres2",1044,1206],["naranjo3",1236,1206],["cipres1",1370,1206],["cipres2",330,1208],["naranjo2",554,1208],["cipres3",778,1208],["cipres2",822,1208]],"cadiz":[["palmera1",72,188],["palmera2",552,188],["palmera3",984,236],["palmera1",1320,284],["palmera2",72,524],["arbusto3",504,762],["palmera1",936,764],["palmera2",72,908],["palmera3",1128,908],["arbusto1",264,1100],["palmera2",1032,1100],["arbusto3",1320,1100],["palmera1",1368,524],["farola1",504,428],["farola1",936,476],["farola1",552,812],["farola1",888,812],["cartel1",456,498],["cartel1",936,786],["barca1",420,1000],["barca1",980,1012],["barca1",1220,980],["palmera3",20,1198],["arbusto3",105,1198],["encina3",471,1198],["palmera1",964,1198],["palmera3",1366,1198],["palmera2",324,1200],["encina2",516,1200],["encina1",598,1200],["palmera1",914,1200],["palmera1",1275,1200],["palmera2",1416,1200],["arbusto3",688,1202],["encina1",1318,1202],["palmera1",148,1203],["arbusto2",189,1203],["arbusto1",242,1203],["encina1",370,1203],["arbusto3",561,1203],["encina3",644,1203],["arbusto2",831,1203],["arbusto2",1010,1204],["arbusto2",1094,1204],["palmera1",1134,1204],["encina2",291,1206],["arbusto3",734,1206],["arbusto2",1186,1206],["encina3",58,1208],["arbusto3",422,1208],["encina2",786,1208],["palmera1",874,1208],["encina3",1056,1208],["arbusto2",1233,1208]],"sol":[["otono1",72,620],["otono2",360,764],["otono3",1080,764],["otono1",1368,620],["farola1",456,524],["farola1",984,524],["farola1",456,716],["farola1",984,716],["kiosco1",860,560],["cartel1",600,786],["metro1",776,1010],["encina1",15,1198],["encina2",290,1198],["otono2",424,1198],["otono1",1137,1198],["encina3",1188,1198],["otono2",1227,1198],["otono2",1317,1198],["encina3",63,1200],["otono1",237,1200],["encina1",330,1200],["otono1",735,1200],["encina3",1092,1200],["otono1",1410,1200],["otono2",552,1202],["encina2",650,1202],["encina1",864,1202],["encina1",1008,1202],["encina2",102,1203],["encina3",603,1203],["otono1",774,1203],["otono1",687,1204],["otono3",196,1206],["otono2",381,1206],["encina2",822,1206],["otono1",916,1206],["otono3",1360,1206],["encina2",146,1208],["encina1",464,1208],["otono1",512,1208],["otono2",958,1208],["encina2",1053,1208],["otono3",1280,1208]],"madrid":[["encina1",72,136],["otono2",600,136],["encina3",600,424],["otono1",840,184],["encina2",1272,184],["encina3",1368,424],["encina1",72,472],["otono2",72,1048],["encina3",600,1048],["encina1",840,1048],["encina2",1368,1048],["otono3",1272,472],["cerezo1",456,664],["farola1",600,524],["farola1",840,524],["farola1",600,668],["farola1",840,668],["farola1",264,668],["farola1",1128,524],["banco1",456,474],["banco1",1224,666],["cartel1",262,984],["otono2",332,1198],["otono1",876,1198],["encina2",954,1198],["encina3",1136,1198],["encina1",734,1200],["encina1",1050,1200],["encina2",1089,1200],["encina2",1317,1200],["encina1",1407,1202],["otono2",375,1203],["encina2",417,1203],["encina3",916,1203],["otono3",18,1204],["encina3",64,1204],["encina3",105,1204],["encina2",510,1204],["encina1",552,1204],["encina2",696,1204],["encina1",822,1204],["encina3",1370,1204],["encina2",144,1206],["otono3",190,1206],["encina3",459,1206],["otono1",246,1208],["encina3",285,1208],["otono3",596,1208],["otono2",645,1208],["encina1",782,1208],["encina2",1006,1208],["otono1",1190,1208],["encina2",1226,1208],["encina3",1281,1208]],"burgos":[["encina1",72,668],["encina2",504,668],["arbusto3",840,666],["encina1",1224,668],["pino2",1272,908],["encina3",888,860],["encina1",1080,860],["arbusto2",72,858],["parada1",1128,470],["farola1",744,476],["farola1",1272,476],["farola1",72,476],["pino1",556,1102],["encina1",1101,1102],["encina3",1179,1102],["encina3",56,1104],["encina2",958,1104],["encina3",1275,1104],["encina3",1314,1104],["pino2",190,1107],["encina3",600,1107],["encina2",642,1107],["encina2",1142,1107],["pino1",153,1108],["encina3",243,1108],["pino2",290,1108],["pino1",330,1108],["encina2",735,1108],["encina3",777,1108],["encina1",921,1108],["encina1",1047,1108],["encina2",369,1110],["encina2",416,1110],["encina1",684,1110],["pino2",9,1112],["encina2",102,1112],["encina3",471,1112],["pino3",510,1112],["encina3",820,1112],["encina3",870,1112],["encina2",1006,1112],["encina1",1232,1112]],"atapuerca":[["tienda1",864,622],["tienda21",1008,622],["tienda21",864,766],["mesa1",1032,768],["cubos1",800,398],["cubos1",430,420],["encina1",120,522],["encina2",168,666],["pino3",360,570],["encina1",408,714],["arbusto2",264,904],["encina3",792,858],["pino1",1128,474],["encina2",1176,858],["pino3",456,474],["encina1",72,762],["arbusto2",1080,904],["roca1",312,524],["roca1",936,860],["roca1",504,668],["cartel1",696,444],["cartel1",360,444],["cartel1",168,776],["cartel1",1070,182],["pino3",291,1006],["pino3",424,1006],["encina2",874,1006],["pino2",1188,1006],["encina2",63,1008],["pino2",820,1008],["pino3",962,1008],["encina2",1136,1008],["encina3",20,1010],["encina2",154,1010],["encina1",192,1010],["encina2",333,1010],["encina2",646,1010],["pino3",693,1010],["encina1",1230,1010],["pino1",372,1011],["pino1",510,1011],["pino2",784,1011],["encina2",1050,1011],["encina2",242,1012],["encina2",471,1012],["encina2",920,1012],["encina3",104,1014],["encina3",740,1014],["encina3",549,1016],["encina1",604,1016],["encina2",1002,1016],["encina1",1090,1016]],"merida":[["olivo1",840,140],["olivo2",888,332],["cipres3",1368,380],["cipres1",72,524],["encina2",648,572],["encina3",648,764],["olivo1",1368,860],["arbusto2",72,858],["cipres3",552,1100],["olivo1",984,1100],["encina2",1272,1100],["cipres3",168,1100],["farola1",696,428],["farola1",936,476],["farola1",456,524],["cartel1",744,306],["cartel1",230,1078],["olivo2",332,1198],["olivo1",876,1198],["encina2",954,1198],["cipres3",1136,1198],["encina1",734,1200],["cipres1",1050,1200],["cipres2",1089,1200],["encina2",1317,1200],["encina1",1407,1202],["olivo2",375,1203],["encina2",417,1203],["cipres3",916,1203],["olivo3",18,1204],["cipres3",64,1204],["encina3",105,1204],["cipres2",510,1204],["cipres1",552,1204],["encina2",696,1204],["encina1",822,1204],["cipres3",1370,1204],["encina2",144,1206],["olivo3",190,1206],["encina3",459,1206],["olivo1",246,1208],["cipres3",285,1208],["olivo3",596,1208],["olivo2",645,1208],["encina1",782,1208],["cipres2",1006,1208],["olivo1",1190,1208],["encina2",1226,1208],["encina3",1281,1208]],"teatro":[["col11",120,668],["col21",216,668],["col11",262,668],["col11",362,668],["col21",408,668],["col11",504,668],["col11",648,668],["col21",744,668],["col11",790,668],["col11",890,668],["col21",936,668],["col11",1032,668],["estatua1",168,664],["estatua1",456,664],["estatua1",696,664],["estatua1",984,664],["cipres1",264,764],["arbusto2",456,764],["arbusto3",696,764],["cipres1",888,764],["olivo1",1096,910],["encina2",16,912],["cipres1",110,912],["encina3",150,912],["cipres1",418,912],["encina2",378,914],["olivo2",64,915],["encina2",471,915],["encina1",730,915],["olivo1",1140,915],["olivo2",246,916],["olivo2",333,916],["olivo3",693,916],["cipres3",783,916],["cipres3",830,916],["olivo1",870,916],["encina2",194,918],["encina1",285,918],["cipres3",909,918],["cipres1",956,918],["cipres3",1011,920],["encina1",1050,920]]},"W":{"toledo":[[48,918,1344.0,132]],"granada":[[48,918,1344.0,132]],"cadiz":[[48,918,1344.0,132]],"sol":[],"madrid":[[342,1012,180,86]],"burgos":[[48,678,1248.0,84]],"atapuerca":[],"merida":[[48,298,672,26],[48,918,1344.0,132]],"teatro":[]}};
+for(const k in MAPS){const A=MAPS[k].art;if(!A)continue;A.ground=A.ground.replace(".png",".webp");A.scale=1.5;delete A.over}
+for(const k in POSTS){const p=POSTS[k];if(p.src&&p.src.endsWith("-suelo.png")){p.src=p.src.replace(".png",".webp");p.c=p.c.map(v=>v*2);p.map=p.src.replace("-suelo.webp","")}}
+MAPS.sol.walls.push([822,528,76,32],[674,986,96,66]);MAPS.aixa.walls.push([676,300,48,32]);MAPS.archivo.walls.push([676,312,48,28]);MAPS.hemeroteca.walls.push([650,300,48,40],[716,300,48,40]);
+const interior=k=>!!MAPS[k].exit&&k!=="teatro";
+// luz de cada lugar: [color multiplicado, hojas o polen, farolas encendidas]
+const LUZ={toledo:["#ffe0b8","#e8c070",1],granada:["#ffe6dc","#f0b0c8",0],cadiz:["#fffdf0",null,0],sol:["#e6e8f6","#e0923c",1],madrid:["#fff6e6","#e0923c",0],burgos:["#f2f6fb","#b8d078",0],atapuerca:["#fff4dc","#f4ecc0",0],merida:["#fff6dc","#f4ecc0",0],teatro:["#fff0d4","#f4ecc0",0]};
+
+// ---------- paseantes ----------
+const RUTAS={toledo:[[448,100,1330],[404,140,1300],[846,120,600]],granada:[[448,100,1330],[404,140,1300],[846,760,1330]],cadiz:[[448,100,1330],[404,140,1300],[846,760,1330]],sol:[[452,90,1350],[402,90,1350],[842,90,1350],[776,180,1000]],madrid:[[508,90,600],[508,840,1350],[656,90,600],[656,860,1340]],burgos:[[468,90,1080],[606,90,1240],[618,300,1240]],merida:[[446,90,1330],[404,90,1330]]};
+const GENTE={};
+function gente(k){if(GENTE[k])return GENTE[k];const r=rng(k.length*977+k.charCodeAt(0));return GENTE[k]=(RUTAS[k]||[]).flatMap(([y,a,b],i)=>[0,1].map(j=>({y:y+j*9,a,b,x:a+r()*(b-a),d:r()<.5?-1:1,v:34+r()*26,fila:168+((i*2+j+k.length)%8)*4,p:r()*6,q:0})))}
+function mueveGente(dt){for(const p of gente(S.map)){if(p.q>0){p.q-=dt;continue}
+  const cerca=Math.abs(S.y-p.y)<26&&(S.x-p.x)*p.d>0&&(S.x-p.x)*p.d<46;if(cerca){p.q=.5;if(Math.random()<.25)p.d*=-1;continue}
+  let npc=false;for(const n in NPCS){const o=NPCS[n];if(o.map===S.map&&Math.abs(o.y-p.y)<16&&(o.x-p.x)*p.d>0&&(o.x-p.x)*p.d<34&&(!o.show||o.show()))npc=true}if(npc){p.d*=-1;continue}
+  p.x+=p.v*p.d*dt;p.p+=dt;if(p.x<p.a){p.d=1;p.q=1+Math.random()*3}if(p.x>p.b){p.d=-1;p.q=1+Math.random()*3}else if(Math.random()<dt*.05)p.q=1+Math.random()*2}}
+function pintaPaseante(g,p){const im=art("personajes-2.png");if(!im)return;const f=p.q>0?0:Math.floor(p.p*6)%4,row=p.fila+(p.q>0?0:p.d<0?1:2);El(g,p.x,p.y,13,4.5,"rgba(42,34,56,.26)",null);g.imageSmoothingEnabled=false;g.drawImage(im,f*32,row*32,32,32,Math.round(p.x-24),Math.round(p.y-46),48,48)}
+
+// ---------- palomas, hojas, nubes ----------
+const AVES={};const PLAZA={toledo:[620,560],granada:[640,520],cadiz:[840,640],sol:[660,700],burgos:[336,460],merida:[880,430],madrid:[520,1000]};
+function aves(k){if(AVES[k])return AVES[k];const c=PLAZA[k],r=rng(k.charCodeAt(1)*733);return AVES[k]=c?Array.from({length:7},()=>{const x=c[0]+(r()-.5)*150,y=c[1]+(r()-.5)*60;return{x,y,ox:x,oy:y,z:0,vx:0,t:r()*9,d:r()<.5?-1:1,m:0}}):[]}
+function mueveAves(dt){for(const a of aves(S.map)){a.t+=dt;if(a.m===0){if(Math.hypot(a.x-S.x,a.y-S.y)<74){a.m=1;a.vx=(a.x<S.x?-1:1)*(120+Math.random()*70);a.d=Math.sign(a.vx);son.aleteo()}else if(Math.random()<dt*.5){a.x+=(Math.random()-.5)*12;a.d=Math.random()<.5?-1:1}}
+  else if(a.m===1){a.x+=a.vx*dt;a.z+=150*dt;if(a.z>620){a.m=2;a.t=0}}else if(a.t>9&&Math.hypot(a.ox-S.x,a.oy-S.y)>200){a.x=a.ox;a.y=a.oy;a.z=0;a.m=0}}}
+function pintaAve(g,a){if(a.m===2)return;const x=Math.round(a.x),y=Math.round(a.y-a.z),d=a.d;if(a.z<200){g.fillStyle="rgba(42,34,56,.2)";g.fillRect(x-6,a.y,12,3)}
+  if(a.m===0){const pic=Math.sin(a.t*3+a.ox)>.6?3:0;g.fillStyle="#6d7488";g.fillRect(x-6,y-9,11,7);g.fillStyle="#8e96aa";g.fillRect(x-5,y-9,8,3);g.fillStyle="#4d6a74";g.fillRect(x+(d>0?3:-6),y-13+pic,5,5);g.fillStyle="#e8a040";g.fillRect(x+(d>0?8:-8),y-11+pic,3,2);g.fillStyle="#d0605a";g.fillRect(x-2,y-2,2,3);g.fillRect(x+2,y-2,2,3)}
+  else{const u=Math.sin(a.t*26)>0;g.fillStyle="#6d7488";g.fillRect(x-6,y-6,12,5);g.fillStyle="#a6aec0";g.fillRect(x-4,u?y-14:y-3,8,9);g.fillStyle="#4d6a74";g.fillRect(x+(d>0?5:-9),y-8,4,4)}}
+const HOJAS=Array.from({length:16},(_,i)=>({x:i*97%430,y:i*151%900,s:.6+i%5*.18,f:i}));
+const NUBE=(()=>{const c=document.createElement("canvas");c.width=256;c.height=128;const g=c.getContext("2d");for(const[x,y,r]of[[90,70,60],[150,60,58],[60,78,40],[195,74,44]]){const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,"rgba(30,30,70,.5)");q.addColorStop(1,"rgba(30,30,70,0)");g.fillStyle=q;g.fillRect(0,0,256,128)}return c})();
+const polvo=[];let pasoT=0;
+
+function ambiente(dt){if(modalOn)return;if(!interior(S.map)){mueveGente(dt);mueveAves(dt)}
+ for(let i=polvo.length-1;i>=0;i--){const p=polvo[i];p.t-=dt;p.y-=dt*9;p.x+=p.v*dt;if(p.t<=0)polvo.splice(i,1)}
+ if(moving){pasoT-=dt;if(pasoT<=0){pasoT=.27;son.paso(interior(S.map));if(!interior(S.map)&&polvo.length<14)for(let i=0;i<2;i++)polvo.push({x:S.x+(Math.random()-.5)*14,y:S.y-1,v:(Math.random()-.5)*16,t:.42})}}else pasoT=0}
+function agua(g){const W2=DECO2.W[S.map];if(!W2)return;for(const[x,y,w,h]of W2){const n=Math.round(w*h/2600);for(let i=0;i<n;i++){const f=(i*.618+T*.055*(1+i%3*.4))%1,px=x+((i*173.3+T*(9+i%4*4))%w),py=y+4+(i*57.7)%(h-8),l=8+Math.sin(f*Math.PI)*22,a=Math.sin(f*Math.PI);if(px+l>x+w)continue;g.fillStyle=`rgba(236,250,255,${(a*.5).toFixed(2)})`;g.fillRect(Math.round(px),Math.round(py),Math.round(l),1.5);if(i%4===0)g.fillRect(Math.round(px)+5,Math.round(py)+4,Math.round(l*.5),1.5)}}}
+// objetos del mapa: árboles, farolas, carteles… se ocultan un poco si tapan a Lucía
+function objetos(list){const im=art("objetos.webp"),D=DECO2.D[S.map];if(!im||!D)return;const x0=camX-110,x1=camX+W/Z+110,y0=camY-10,y1=camY+H/Z+150;
+ for(const[k,x,y]of D){if(x<x0||x>x1||y<y0||y>y1)continue;const[a,b,w,h]=DECO2.A[k],w2=w*1.5,h2=h*1.5;
+  list.push([y,g=>{const tapa=y>S.y&&Math.abs(x-S.x)<w2/2-4&&S.y-34>y-h2-8&&S.y-6<y;if(tapa)g.globalAlpha=.42;g.imageSmoothingEnabled=false;g.drawImage(im,a,b,w,h,Math.round(x-w2/2),Math.round(y-h2),w2,h2);g.globalAlpha=1}])}}
+function vida(list){if(interior(S.map))return;for(const p of gente(S.map))list.push([p.y,g=>pintaPaseante(g,p)]);for(const a of aves(S.map))list.push([a.m===1?a.y+900:a.y,g=>pintaAve(g,a)])}
+function luces(g){if(interior(S.map))return;const L2=LUZ[S.map];if(!L2)return;
+ if(!calmo)for(let i=0;i<3;i++){const m=MAPS[S.map],x=((T*13+i*m.w*.45)%(m.w+900))-600,y=(i*.37%1)*m.h;g.globalAlpha=.2;g.imageSmoothingEnabled=true;g.drawImage(NUBE,x,y,620,310);g.globalAlpha=1}
+ if(L2[2]){g.globalCompositeOperation="lighter";for(const[k,x,y]of DECO2.D[S.map]||[])if(k.startsWith("farola")&&x>camX-90&&x<camX+W/Z+90){const q=g.createRadialGradient(x,y-78,2,x,y-78,64);q.addColorStop(0,"rgba(255,190,90,.42)");q.addColorStop(1,"rgba(255,170,70,0)");g.fillStyle=q;g.fillRect(x-64,y-142,128,128)}g.globalCompositeOperation="source-over"}}
+function clima(g){const L2=!interior(S.map)&&LUZ[S.map];if(L2){g.globalCompositeOperation="multiply";g.fillStyle=L2[0];g.fillRect(0,0,W,H);g.globalCompositeOperation="source-over";
+  if(L2[1]&&!calmo){g.fillStyle=L2[1];for(const h of HOJAS){const x=((h.x+T*14*h.s+Math.sin(T*1.3+h.f)*18-camX*Z*.9)%(W+40)+W+40)%(W+40)-20,y=((h.y+T*24*h.s-camY*Z*.9)%(H+40)+H+40)%(H+40)-20,k=Math.sin(T*3+h.f);g.fillRect(x,y,3+Math.abs(k)*4,3)}}}
+ else if(!calmo){g.fillStyle="rgba(255,240,200,.35)";for(let i=0;i<14;i++){const h=HOJAS[i],x=((h.x*1.7+Math.sin(T*.4+h.f)*26-camX*Z)%W+W)%W,y=((h.y-T*7*h.s-camY*Z)%H+H)%H;g.fillRect(x,y,2,2)}}}
+const calmo=matchMedia("(prefers-reduced-motion:reduce)").matches;
+// en interiores se acerca la cámara para llenar la pantalla
+function ponZoom(){const b=W<520?.9:W<900?1.1:1.25;Z=interior(S.map)?Math.max(b,Math.min(1.35,(H-236)/MAPS[S.map].h)):b}
+
+// ---------- sonido: todo se genera con código, sin archivos ----------
+const son=(()=>{let ac=null,mas,mus,sfx,eco,on=true,duck=false,cur=null,paso=0,sig=0,timer=null;try{on=localStorage.getItem("vallejo-sonido")!=="0"}catch(e){}
+ const hz=n=>440*2**((n-69)/12),BUF={};
+ // cuerda pulsada (Karplus-Strong)
+ function cuerda(n){if(BUF[n])return BUF[n];const sr=ac.sampleRate,f=hz(n),N=Math.round(sr/f),len=Math.floor(sr*1.9),b=ac.createBuffer(1,len,sr),d=b.getChannelData(0),r=new Float32Array(N);let lp=0;for(let i=0;i<N;i++){lp=lp*.45+(Math.random()*2-1)*.55;r[i]=lp}let k=0;for(let i=0;i<len;i++){const v=r[k],w=r[(k+1)%N];r[k]=(v*.5+w*.5)*(n<52?.997:.9945);d[i]=v*Math.min(1,(len-i)/3000);k=(k+1)%N}return BUF[n]=b}
+ function nota(n,t,v=.5,dest=mus){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=cuerda(n);g.gain.value=v;s.connect(g);g.connect(dest);g.connect(eco);s.start(t)}
+ function tono(f,t,d,v=.2,tipo="triangle",f2){const o=ac.createOscillator(),g=ac.createGain();o.type=tipo;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(sfx);o.start(t);o.stop(t+d+.02)}
+ let RU=null;function ruido(t,d,v,fc,q=1,tipo="bandpass"){if(!RU){RU=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const x=RU.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1}const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=RU;f.type=tipo;f.frequency.value=fc;f.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);s.connect(f);f.connect(g);g.connect(sfx);s.start(t,Math.random()*.5,d+.05)}
+ // cada ciudad: tempo, notas por compás, acordes (bajo + notas) y escala para la melodía
+ const TEMA={mad:[92,6,[[50,[62,66,69]],[45,[61,64,69]],[47,[62,66,71]],[43,[62,67,71]]],[62,64,66,69,71,74,76]],
+  bur:[70,8,[[50,[62,65,69]],[48,[60,64,67]],[50,[62,65,69]],[45,[60,64,69]]],[62,64,65,67,69,72,74]],
+  mer:[78,8,[[52,[59,64,67]],[50,[57,62,66]],[48,[60,64,67]],[50,[57,62,66]]],[64,66,67,71,74,76]],
+  tol:[74,8,[[52,[59,64,68]],[53,[60,65,69]],[55,[62,65,71]],[53,[60,65,69]]],[64,65,68,69,71,74,76]],
+  gra:[82,8,[[45,[60,64,69]],[43,[59,62,67]],[41,[60,65,69]],[40,[59,64,68]]],[64,65,68,69,71,72,76]],
+  cad:[112,6,[[52,[59,64,68]],[47,[59,63,69]],[45,[61,64,69]],[47,[59,63,69]]],[64,66,68,71,73,76,78]],
+  sol:[76,8,[[45,[60,64,69]],[41,[60,65,69]],[48,[60,64,67]],[43,[59,62,67]]],[64,67,69,72,74,76]]};
+ const DE={burgos:"bur",atapuerca:"bur",meh:"bur",lab:"bur",merida:"mer",teatro:"mer",mnar:"mer",almacen:"mer",toledo:"tol",taller:"tol",concilios:"tol",cripta:"tol",granada:"gra",aixa:"gra",alhambra:"gra",capilla:"gra",cadiz:"cad",archivo:"cad",oratorio:"cad",tavira:"cad",sol:"sol",congreso:"sol",hemeroteca:"sol",ahn:"sol"};
+ let mel=[],rr=rng(5);
+ function frase(E,n){const m=[];let i=2+Math.floor(rr()*3);for(let k=0;k<n*4;k++){if(k%2===0?rr()<.62:rr()<.24){i=Math.max(0,Math.min(E.length-1,i+Math.round((rr()-.5)*3.2)));m.push(E[i])}else m.push(0)}m[n*4-2]=m[n*4-1]=0;return m}
+ function late(){if(!ac||!on||duck||document.hidden||!cur)return;const[bpm,n,ac2,E]=TEMA[cur],dur=30/bpm;if(sig<ac.currentTime)sig=ac.currentTime+.08;
+  while(sig<ac.currentTime+.5){const c=Math.floor(paso/n)%4,k=paso%n,vuelta=Math.floor(paso/(n*4));if(paso%(n*4)===0&&(vuelta%2===0||!mel.length))mel=frase(E,n);const[b,ch]=ac2[c],h=(Math.random()-.5)*.012;
+   if(k===0)nota(b,sig+.005,.5);if(k===n/2)nota(b+7,sig+.005,.24);nota(ch[[0,1,2,1,2,1,0,1][k%8]%ch.length],sig+Math.max(0,h),k%2?.13:.2);
+   const m=vuelta%4===3?0:mel[paso%(n*4)];if(m)nota(m+12,sig+Math.max(0,h),.23);sig+=dur;paso++}}
+ function abre(){if(ac){if(ac.state==="suspended")ac.resume();return}const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=new C();mas=ac.createGain();mas.gain.value=on?1:0;const co=ac.createDynamicsCompressor();mas.connect(co);co.connect(ac.destination);
+  mus=ac.createBiquadFilter();mus.type="lowpass";mus.frequency.value=5200;const mg=ac.createGain();mg.gain.value=.46;mus.connect(mg);mg.connect(mas);sfx=ac.createGain();sfx.gain.value=.5;sfx.connect(mas);
+  eco=ac.createDelay(1);eco.delayTime.value=.31;const fb=ac.createGain();fb.gain.value=.28;const ev=ac.createGain();ev.gain.value=.09;eco.connect(fb);fb.connect(eco);eco.connect(ev);ev.connect(mas);timer=setInterval(late,120)}
+ const s=f=>(...a)=>{if(!ac||!on||ac.state!=="running")return;try{f(ac.currentTime,...a)}catch(e){}};
+ const api={abre,get on(){return on},
+  cambia(){on=!on;try{localStorage.setItem("vallejo-sonido",on?"1":"0")}catch(e){}abre();if(ac)mas.gain.setTargetAtTime(on?1:0,ac.currentTime,.05)},
+  calla(v){duck=v;if(ac)mas.gain.setTargetAtTime(v||!on?0:1,ac.currentTime,.15)},
+  lugar(k){const n=DE[k]||"mad";if(n!==cur){cur=n;paso=0;mel=[]}if(ac)mus.frequency.setTargetAtTime(MAPS[k]&&interior(k)?1500:5200,ac.currentTime,.4)},
+  paso:s((t,d)=>ruido(t,.055,d?.10:.075,d?420:900,1.4)),aleteo:s(t=>{for(let i=0;i<4;i++)ruido(t+i*.06,.05,.09,1500,1)}),
+  clic:s(t=>tono(620,t,.06,.10,"triangle",440)),letra:s((t,b)=>tono(b,t,.035,.035,"square")),puerta:s(t=>{ruido(t,.16,.2,300,1);tono(150,t+.02,.14,.16,"triangle",90)}),
+  xp:s(t=>[72,76,79].forEach((n,i)=>tono(hz(n),t+i*.07,.22,.13))),ficha:s(t=>{ruido(t,.12,.10,2600,.7);[67,74,79].forEach((n,i)=>tono(hz(n),t+.06+i*.09,.35,.12,"sine"))}),
+  rango:s(t=>[60,64,67,72,76].forEach((n,i)=>{tono(hz(n),t+i*.11,.55,.15);tono(hz(n)/2,t+i*.11,.5,.08,"sine")})),bien:s(t=>[76,83].forEach((n,i)=>tono(hz(n),t+i*.09,.3,.15))),mal:s(t=>tono(196,t,.26,.15,"triangle",147)),
+  _ac:()=>ac};
+ return api})();
+const VOZ={};function voz(w){if(VOZ[w])return VOZ[w];let h=0;for(const c of w)h=(h*31+c.charCodeAt(0))%997;const alta=["lucia","nuria","julia","aixa","rocio","elena","mercedes","ines","pilar","sara","estudiante","peregrina","recepcion","vecina","vecina2","quiosquera","diputada","guia_capilla","turista","turista2"].includes(w);return VOZ[w]=(alta?330:190)+h%70}
+for(const e of ["pointerdown","keydown"])addEventListener(e,()=>son.abre(),{capture:true});
+document.addEventListener("click",e=>{if(e.target.closest("button"))son.clic()},true);
+document.addEventListener("visibilitychange",()=>{const a=son._ac();if(a)document.hidden?a.suspend():a.resume()});
+new MutationObserver(l=>{for(const m of l)for(const n of m.addedNodes)if(n.classList&&n.classList.contains("fb")){if(n.classList.contains("ok"))son.bien();else if(n.classList.contains("ko"))son.mal()}}).observe(document.getElementById("mbox"),{childList:true,subtree:true});
+function pintaSon(){for(const b of document.querySelectorAll(".sonB")){b.textContent="♪";b.style.textDecoration=son.on?"":"line-through 3px #ef5b4c";b.setAttribute("aria-pressed",son.on);b.style.opacity=son.on?1:.65}}
+document.querySelectorAll(".sonB").forEach(b=>b.onclick=()=>{son.cambia();pintaSon()});pintaSon();
 
 // ================= mapa de capítulos =================
 const CHAPS=[
@@ -1768,24 +1881,25 @@ document.getElementById("mapBtn").addEventListener("click",()=>{if(!busy)openCMa
 document.getElementById("tMap").addEventListener("click",openCMap);
 addEventListener("resize",()=>{if(document.getElementById("cmap").classList.contains("on"))drawCMap()});
 (function anim(){if(document.getElementById("cmap").classList.contains("on"))drawCMap();setTimeout(()=>requestAnimationFrame(anim),60)})();
-loadArt();
 
 // ================= inicio =================
 function startGame(isNew){
  $("#title").remove();["#hud","#joy","#act","#keys"].forEach(s=>$(s).hidden=false);
- camSnap();hud();busy=false;near();
+ ponZoom();camSnap();hud();busy=false;near();son.lugar(S.map);
  if(isNew){S.post=["madrid"];save();
   run([N("Ciudad Universitaria, Madrid. Martes, 8:40 de la mañana."),{who:"nuria",say:"(Mensaje de Nuria) ¿Has visto a Elena? Lleva tres días sin aparecer y tiene el móvil apagado. Estoy en La Tesis."},L("lucia","Elena no falta ni a una reunión. Algo pasa. Primero, la facultad: Andrés lo sabe todo.",3),{fn:()=>place("Madrid")}])}
  else place(MAPS[S.map].name)}
-const saved=load();
+const saved=load();if(saved&&MAPS[saved.map])S=Object.assign(fresh(),saved);listo=true;ponZoom();
 if(saved){S=Object.assign(fresh(),saved);const b=document.createElement("button");b.className="b";b.textContent="Continuar";b.onclick=()=>startGame(false);$("#tBtns").prepend(b);$("#newBtn").classList.add("alt")}
-$("#newBtn").onclick=()=>{S=fresh();startGame(true)};
+$("#newBtn").onclick=()=>{const va=()=>{S=fresh();startGame(true)};if(!load()||S.q===0&&!S.xp)return va();
+ const t=$("#title");t.style.display="none";openM(`<div class="kick">Nueva partida</div><h2>¿Empezar de cero?</h2><p>Tienes una partida guardada: <b>${esc(QUESTS[S.q].t)}</b>, ${esc(rankOf(S.xp))} con ${S.xp} puntos. Si empiezas otra, se borra.</p><div class="row"><button class="b" id="npNo">Volver</button><button class="b alt" id="npSi">Borrar y empezar</button></div>`);
+ $("#npNo").onclick=()=>{closeM();t.style.display=""};$("#npSi").onclick=()=>{closeM();va()}};
 if(!artReady)document.querySelectorAll("#tBtns .b").forEach(b=>{if(b.id==="tMap")return;b.dataset.lbl=b.textContent;b.textContent="Cargando…";b.disabled=true});
-camSnap();requestAnimationFrame(loop);
+loadArt();camSnap();requestAnimationFrame(loop);
 
 // ================= cinemáticas =================
 function playCine(list,done){
- const was=busy;busy=true;
+ const was=busy;busy=true;son.calla(true);
  const box=document.createElement("div");box.id="cine";
  box.style.cssText="position:fixed;inset:0;z-index:20;background:#000;display:flex;align-items:center;justify-content:center";
  const v=document.createElement("video");v.playsInline=true;v.preload="auto";v.style.cssText="width:100%;height:100%;object-fit:contain";
@@ -1793,7 +1907,7 @@ function playCine(list,done){
  b.style.cssText="position:absolute;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));width:auto";
  box.append(v,b);document.body.append(box);
  let i=0,dog,over=false;
- const end=()=>{if(over)return;over=true;clearTimeout(dog);v.pause();v.removeAttribute("src");v.load();box.remove();busy=was;done()};
+ const end=()=>{if(over)return;over=true;clearTimeout(dog);v.pause();v.removeAttribute("src");v.load();box.remove();busy=was;son.calla(false);done()};
  const watch=()=>{clearTimeout(dog);dog=setTimeout(next,8000)};
  const play=()=>{if(over)return;watch();v.src="assets/"+list[i]+".mp4";const p=v.play();if(p)p.catch(e=>{if(e.name==="NotAllowedError"){v.muted=true;v.play().catch(next)}})};
  function next(){if(over)return;if(++i<list.length)play();else end()}
@@ -1816,7 +1930,7 @@ const startCapBase=[startCap1,startCap2,startCap3,startCap4,startCap5,startCap6]
  const sinRepetir=f=>()=>{enCapitulo=true;try{f()}finally{enCapitulo=false}};
  startCap1=playCap(["tren","llegada-burgos"],startCapBase[0]);
  startCap2=playCap(["tren","llegada-merida"],startCapBase[1]);
- [startCap3,startCap4,startCap5,startCap6]=startCapBase.slice(2).map(f=>playCap(["tren"],f));
+ [startCap3,startCap4,startCap5,startCap6]=startCapBase.slice(2).map((f,i)=>playCap(["tren","llegada-"+["toledo","granada","cadiz","madrid"][i]],f));
  function playCap(l,f){return()=>playCine(l,sinRepetir(f))}}
 
 // ================= excavación (Atapuerca) =================
@@ -2851,7 +2965,7 @@ function showEscanos(done){
 // menú de minijuegos en la portada
 {const b=$("#miniBtn");b.textContent="Minijuegos";
  b.onclick=()=>{const t=$("#title");t.style.display="none";const volver=()=>{t.style.display=""};
-  openM(`<div class="kick">Para probar</div><h2>Minijuegos</h2><div class="row"><button class="b" id="mAlt">Altamira</button><button class="b" id="mDol">El dolmen</button><button class="b" id="mExc">La excavación</button><button class="b" id="mAcu">El acueducto</button><button class="b" id="mCir">Las cuadrigas</button><button class="b" id="mAgu">El agua de la Alhambra</button><button class="b" id="mAli">El alicatado</button><button class="b" id="mInd">La Carrera de Indias</button><button class="b" id="mVig">La torre vigía</button><button class="b" id="mPra">Salvar el Prado</button><button class="b" id="mEsc">Repartir los escaños</button><button class="b" id="mFor">La forja</button><button class="b" id="mAst">El astrolabio</button><button class="b" id="mPal">Palabras árabes</button><button class="b alt" id="mOut">Volver</button></div>`);
+  openM(`<div class="kick">Aprende jugando</div><h2>Minijuegos</h2><div class="mgrp"><span>Prólogo · Madrid</span><div class="row"><button class="b" id="mDol">El dolmen</button><button class="b" id="mAlt">Altamira</button></div></div><div class="mgrp"><span>1 · Burgos</span><div class="row"><button class="b" id="mExc">La excavación</button></div></div><div class="mgrp"><span>2 · Mérida</span><div class="row"><button class="b" id="mAcu">El acueducto</button><button class="b" id="mCir">Las cuadrigas</button></div></div><div class="mgrp"><span>3 · Toledo</span><div class="row"><button class="b" id="mFor">La forja</button><button class="b" id="mAst">El astrolabio</button><button class="b" id="mPal">Palabras árabes</button></div></div><div class="mgrp"><span>4 · Granada</span><div class="row"><button class="b" id="mAgu">El agua de la Alhambra</button><button class="b" id="mAli">El alicatado</button></div></div><div class="mgrp"><span>5 · Cádiz</span><div class="row"><button class="b" id="mInd">La Carrera de Indias</button><button class="b" id="mVig">La torre vigía</button></div></div><div class="mgrp"><span>6 · Madrid</span><div class="row"><button class="b" id="mPra">Salvar el Prado</button><button class="b" id="mEsc">Repartir los escaños</button></div></div><div class="row"><button class="b alt" id="mOut">Volver</button></div>`);
   $("#mAlt").onclick=()=>{closeM();showAltamira(volver)};$("#mDol").onclick=()=>{closeM();showDolmen(volver)};$("#mExc").onclick=()=>{closeM();showCriba(volver)};$("#mAcu").onclick=()=>{closeM();showAcueducto(volver)};$("#mCir").onclick=()=>{closeM();showCirco(volver)};$("#mFor").onclick=()=>{closeM();showForja(volver)};$("#mAst").onclick=()=>{closeM();showAstrolabio(volver)};$("#mPal").onclick=()=>{closeM();showPalabras(volver)};$("#mAgu").onclick=()=>{closeM();showAguaGranada(volver)};$("#mAli").onclick=()=>{closeM();showAlicatado(volver)};$("#mInd").onclick=()=>{closeM();showCarrera(volver)};$("#mVig").onclick=()=>{closeM();showVigia(volver)};$("#mPra").onclick=()=>{closeM();showPrado(volver)};$("#mEsc").onclick=()=>{closeM();showEscanos(volver)};$("#mOut").onclick=()=>{closeM();volver()}}}
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script></body>
