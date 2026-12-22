@@ -1552,7 +1552,7 @@ function draw(){
  for(const k in NPCS){const n=NPCS[k];if(n.map!==S.map||(n.show&&!n.show()))continue;const m=n.mark();if(m)star(g,n.x,n.y-78+bounce,m==="main"?"#ffcf4a":"#5bc0eb")}
  for(const k in ITEMS){const it=ITEMS[k];if(it.map!==S.map||(it.show&&!it.show()))continue;const m=it.mark();if(m)star(g,it.x,it.y-40+bounce,m==="main"?"#ffcf4a":"#5bc0eb")}
  // flecha de objetivo
- const tp=tgtPoint();g.setTransform(DPR,0,0,DPR,0,0);if(tiled)clima(g);
+ const tp=tgtPoint();g.setTransform(DPR,0,0,DPR,0,0);if(tiled){clima(g);if(!interior(S.map))bocadillos(g)}
  if(tp&&!busy){const sx=(tp.x-camX)*Z,sy=(tp.y-camY)*Z;const m=40,inside=sx>m&&sx<W-m&&sy>110&&sy<H-150;
   if(inside){g.save();g.translate(sx,sy-24+bounce);g.beginPath();g.moveTo(-11,-14);g.lineTo(11,-14);g.lineTo(0,2);g.closePath();g.fillStyle="#ffcf4a";g.fill();g.lineWidth=3;g.strokeStyle=INK;g.stroke();g.restore()}
   else{const px=(S.x-camX)*Z,py=(S.y-30-camY)*Z,a=Math.atan2(sy-py,sx-px);const ex=Math.max(m,Math.min(W-m,W/2+Math.cos(a)*W)),ey=Math.max(120,Math.min(H-160,H/2+Math.sin(a)*H));
@@ -1737,7 +1737,30 @@ const LUZ={toledo:["#ffe0b8","#e8c070",1],granada:["#ffe6dc","#f0b0c8",0],cadiz:
 const RUTAS={toledo:[[448,100,1330],[404,140,1300],[846,120,600]],granada:[[448,100,1330],[404,140,1300],[846,760,1330]],cadiz:[[448,100,1330],[404,140,1300],[846,760,1330]],sol:[[452,90,1350],[402,90,1350],[842,90,1350],[776,180,1000]],madrid:[[508,90,600],[508,840,1350],[656,90,600],[656,860,1340]],burgos:[[468,90,1080],[606,90,1240],[618,300,1240]],merida:[[446,90,1330],[404,90,1330]]};
 const GENTE={};
 function gente(k){if(GENTE[k])return GENTE[k];const r=rng(k.length*977+k.charCodeAt(0));return GENTE[k]=(RUTAS[k]||[]).flatMap(([y,a,b],i)=>[0,1].map(j=>({y:y+j*9,a,b,x:a+r()*(b-a),d:r()<.5?-1:1,v:34+r()*26,fila:168+((i*2+j+k.length)%8)*4,p:r()*6,q:0})))}
-function mueveGente(dt){for(const p of gente(S.map)){if(p.q>0){p.q-=dt;continue}
+// Paciencia: sube al seguirlos o cortarles el paso y baja al alejarse. 4 s: extrañeza; 8 s: enfado; 12 s: se hartan y salen corriendo.
+const QUEJA={1:["¿Nos conocemos?","¿Querías algo?","Eh… ¿hola?","¿Te has perdido?"],2:["¿Me estás siguiendo?","Déjame pasar, por favor.","Hay calle de sobra, ¿eh?","Esto empieza a ser raro."],3:["¡Que me dejes en paz!","¡Se acabó, me voy!","¡Ya está bien!"],4:["¡Otra vez no!","¡Tú otra vez!","¡Que no me sigas!"]};
+const QUEJA_AQUI={madrid:["Que voy a perder el metro.","¿Es una encuesta? No tengo tiempo."],sol:["Vengo a ver el kilómetro cero, no a hacer amigos."],burgos:["Que solo voy a por morcilla.","Hace frío para jugar a esto."],merida:["Ni los romanos eran tan pesados."],toledo:["Que solo voy a por mazapán."],granada:["Voy a por una tapa, y no da para dos."],cadiz:["Quilla, ¿no tienes otra cosa que hacer?"]};
+let quejaUlt="",andaT=0,avisoT=0;
+function dice(p,n){let L=QUEJA[n];if(n===2){L=L.concat(QUEJA_AQUI[S.map]||[],QUEJA_AQUI[S.map]||[]);if(S.q>=5)L=L.concat("¿Eres de la Fundación Áurea o qué?")}L=L.filter(t=>t!==quejaUlt);p.txt=quejaUlt=L[Math.floor(Math.random()*L.length)];p.txtT=p.txt0=n>=3?2.2:2.8;p.txtN=Math.min(n,3);son.queja(n)}
+function huye(p,n){dice(p,n);p.h=0;p.n=0;p.q=0;p.corre=3.4;p.evita=45;const sx=p.x>=S.x?1:-1,hueco=sx>0?p.b-p.x:p.x-p.a;p.d=hueco>170?sx:-sx;
+ if(!p.harto){p.harto=true;S.f.hartos=(S.f.hartos||0)+1;save();if(S.f.hartos>=5&&!S.f.nuriaAcoso)avisoT=3}}
+function paciencia(dt){andaT=moving?1:Math.max(0,andaT-dt);let cer=null,cd=62;
+ for(const p of gente(S.map)){if(p.txtT>0)p.txtT-=dt;if(p.corre>0)p.corre-=dt;if(p.evita>0)p.evita-=dt;const d=Math.hypot(p.x-S.x,(p.y-S.y)*1.25);if(d<cd&&!(p.corre>0)){cd=d;cer=p}}
+ for(const p of gente(S.map)){if(p!==cer||busy){if(!busy)p.h=Math.max(0,(p.h||0)-dt*1.2);if(!p.h)p.n=0;continue}
+  if(p.evita>0){if(cd<46&&andaT>0)huye(p,4);continue}
+  const corta=Math.abs(S.y-p.y)<26&&(S.x-p.x)*p.d>0;p.h=(p.h||0)+dt*(andaT>0?1:corta?.8:.25);
+  if(p.h>12)huye(p,3);else if(p.h>8&&p.n<2){p.n=2;dice(p,2)}else if(p.h>4&&!p.n){p.n=1;p.q=Math.max(p.q,1);dice(p,1)}}
+ if(avisoT>0&&!busy&&!modalOn&&!dlgOn&&(avisoT-=dt)<=0){S.f.nuriaAcoso=1;save();run([L("nuria","(Mensaje de Nuria) Oye, me dicen que hay una historiadora siguiendo a la gente por la calle. ¿Eres tú?",3),L("lucia","Era trabajo de campo.",3),L("nuria","Pues observa a los del siglo I, que esos no se quejan.",1)])}}
+function bocadillos(g){for(const p of gente(S.map)){if(!(p.txtT>0))continue;const px=(p.x-camX)*Z,py=(p.y-52-camY)*Z;if(px<-30||px>W+30||py<0||py>H)continue;
+  g.save();g.font='800 14px "Baloo 2",system-ui,sans-serif';const L=[""];for(const w of p.txt.split(" ")){const t=(L[L.length-1]+" "+w).trim();if(g.measureText(t).width>158&&L[L.length-1])L.push(w);else L[L.length-1]=t}
+  const w=Math.max(...L.map(t=>g.measureText(t).width))+22,h=L.length*17+13,x=Math.max(6,Math.min(W-w-6,px-w/2)),y=Math.max(6,py-h-9),k=calmo?1:Math.min(1,(p.txt0-p.txtT)/.14),c=[,"#fff8e7","#ffe08a","#ff9a86"][p.txtN];
+  const tx=Math.max(x+14,Math.min(x+w-14,px));g.translate(px,py);g.scale(k,k);g.translate(-px,-py);if(p.txtN===3&&!calmo)g.translate(Math.sin(T*50)*1.5*Math.max(0,p.txtT-1.6),0);
+  g.fillStyle=c;g.strokeStyle="#2a2238";g.lineWidth=3;g.lineJoin="round";g.beginPath();g.moveTo(x+10,y);g.arcTo(x+w,y,x+w,y+h,10);g.arcTo(x+w,y+h,x,y+h,10);g.lineTo(tx+7,y+h);g.lineTo(px,y+h+9);g.lineTo(tx-7,y+h);g.arcTo(x,y+h,x,y,10);g.arcTo(x,y,x+w,y,10);g.closePath();g.stroke();g.fill();
+  g.fillStyle="#2a2238";g.textAlign="center";g.textBaseline="middle";L.forEach((t,i)=>g.fillText(t,x+w/2,y+15+i*17));g.restore()}}
+function mueveGente(dt){paciencia(dt);for(const p of gente(S.map)){
+  if(p.corre>0){p.x+=215*p.d*dt;p.p+=dt*2.2;if(p.x<p.a){p.x=p.a;p.d=1}if(p.x>p.b){p.x=p.b;p.d=-1}continue}
+  if(p.evita>0&&Math.abs(S.y-p.y)<70&&Math.abs(S.x-p.x)<130){const sx=p.x>=S.x?1:-1;if(sx>0?p.b-p.x>8:p.x-p.a>8){p.q=0;p.d=sx;p.x+=95*sx*dt;p.p+=dt*1.5;continue}}
+  if(p.q>0){p.q-=dt;continue}
   const cerca=Math.abs(S.y-p.y)<26&&(S.x-p.x)*p.d>0&&(S.x-p.x)*p.d<46;if(cerca){p.q=.5;if(Math.random()<.25)p.d*=-1;continue}
   let npc=false;for(const n in NPCS){const o=NPCS[n];if(o.map===S.map&&Math.abs(o.y-p.y)<16&&(o.x-p.x)*p.d>0&&(o.x-p.x)*p.d<34&&(!o.show||o.show()))npc=true}if(npc){p.d*=-1;continue}
   p.x+=p.v*p.d*dt;p.p+=dt;if(p.x<p.a){p.d=1;p.q=1+Math.random()*3}if(p.x>p.b){p.d=-1;p.q=1+Math.random()*3}else if(Math.random()<dt*.05)p.q=1+Math.random()*2}}
@@ -1806,6 +1829,7 @@ const son=(()=>{let ac=null,mas,mus,sfx,eco,on=true,duck=false,cur=null,paso=0,s
   calla(v){duck=v;if(ac)mas.gain.setTargetAtTime(v||!on?0:1,ac.currentTime,.15)},
   lugar(k){const n=DE[k]||"mad";if(n!==cur){cur=n;paso=0;mel=[]}if(ac)mus.frequency.setTargetAtTime(MAPS[k]&&interior(k)?1500:5200,ac.currentTime,.4)},
   paso:s((t,d)=>ruido(t,.055,d?.10:.075,d?420:900,1.4)),aleteo:s(t=>{for(let i=0;i<4;i++)ruido(t+i*.06,.05,.09,1500,1)}),
+  queja:s((t,n)=>{for(let i=0;i<3+n;i++)tono((n>=3?300:230)+Math.random()*90,t+i*.075,.07,.05+n*.012,"square")}),
   clic:s(t=>tono(620,t,.06,.10,"triangle",440)),letra:s((t,b)=>tono(b,t,.035,.035,"square")),puerta:s(t=>{ruido(t,.16,.2,300,1);tono(150,t+.02,.14,.16,"triangle",90)}),
   xp:s(t=>[72,76,79].forEach((n,i)=>tono(hz(n),t+i*.07,.22,.13))),ficha:s(t=>{ruido(t,.12,.10,2600,.7);[67,74,79].forEach((n,i)=>tono(hz(n),t+.06+i*.09,.35,.12,"sine"))}),
   rango:s(t=>[60,64,67,72,76].forEach((n,i)=>{tono(hz(n),t+i*.11,.55,.15);tono(hz(n)/2,t+i*.11,.5,.08,"sine")})),bien:s(t=>[76,83].forEach((n,i)=>tono(hz(n),t+i*.09,.3,.15))),mal:s(t=>tono(196,t,.26,.15,"triangle",147)),
