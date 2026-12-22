@@ -10,7 +10,8 @@
 /* Plan: dibujos animados de vista cenital. Contornos de tinta morada gruesa, colores vivos, paneles color crema con sombra dura. Pantalla completa, pensado para el móvil. Un solo tema a propósito. */
 :root{--ink:#2a2238;--cream:#fff8e7;--sun:#ffcf4a;--tomato:#ef5b4c;--sky:#5bc0eb;--leaf:#4fae5b;--f-d:"Baloo 2",system-ui,sans-serif;--f-p:"Baloo 2",system-ui,sans-serif;--f-b:"Nunito",system-ui,sans-serif;color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#7cc46a;color:var(--ink);font-family:var(--f-b);font-size:16px;user-select:none;-webkit-user-select:none}
+*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#2a2238;color:var(--ink);font-family:var(--f-b);font-size:16px;user-select:none;-webkit-user-select:none}
 button{font:inherit;cursor:pointer;color:inherit}
 :focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -1465,11 +1466,18 @@ addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false});
 const joy=document.getElementById("joy"),knob=document.getElementById("knob");
 let jv={x:0,y:0},jid=null;
 function jset(e){const r=joy.getBoundingClientRect(),cxj=r.left+r.width/2,cyj=r.top+r.height/2;let dx=e.clientX-cxj,dy=e.clientY-cyj;const d=Math.hypot(dx,dy),m=44;if(d>m){dx=dx/d*m;dy=dy/d*m}knob.style.transform=`translate(${dx}px,${dy}px)`;jv={x:dx/m,y:dy/m}}
-joy.addEventListener("pointerdown",e=>{jid=e.pointerId;joy.setPointerCapture(jid);jset(e)});
+joy.addEventListener("pointerdown",e=>{if(jid!==null&&e.isPrimary===false)return;jid=e.pointerId;try{joy.setPointerCapture(jid)}catch(x){}jset(e)});
 joy.addEventListener("pointermove",e=>{if(e.pointerId===jid)jset(e)});
-const jend=e=>{if(e.pointerId!==jid)return;jid=null;jv={x:0,y:0};knob.style.transform=""};
-joy.addEventListener("pointerup",jend);joy.addEventListener("pointercancel",jend);
-document.getElementById("act").addEventListener("click",()=>{if(!busy)interact()});
+function jsuelta(){jid=null;jv={x:0,y:0};knob.style.transform=""}
+const jend=e=>{if(e.pointerId===jid)jsuelta()};
+for(const t of ["pointerup","pointercancel","lostpointercapture"])joy.addEventListener(t,jend);
+addEventListener("blur",jsuelta);document.addEventListener("visibilitychange",()=>{if(document.hidden)jsuelta()});
+const actB=document.getElementById("act");actB.addEventListener("click",()=>{if(!busy)interact()});
+// En iPhone, mantener el dedo (sobre todo tras un doble toque) abre la lupa de seleccionar texto. Solo se evita cancelando touchstart.
+document.addEventListener("touchstart",e=>{const el=e.target;if(!el.closest||el.id==="cmapCv")return;
+ if(el.closest("#act")){e.preventDefault();actB.click();return}
+ if(el.closest("#joy,canvas,#cArre,#fFu,#dTira")&&e.cancelable)e.preventDefault()},{passive:false});
+for(const t of ["selectstart","contextmenu","gesturestart","dblclick"])document.addEventListener(t,e=>e.preventDefault());
 
 function solids(){const m=MAPS[S.map];const a=(m.tiles&&m.tiles.walls&&art(m.tiles.src)?m.tiles.walls:m.walls).slice();for(const k in NPCS){const n=NPCS[k];if(n.map===S.map&&(!n.show||n.show()))a.push([n.x-12,n.y-7,24,14])}return a}
 function hit(x,y,ws){const l=x-11,t=y-6,r=x+11,b=y+6;for(const w of ws)if(r>w[0]&&l<w[0]+w[2]&&b>w[1]&&t<w[1]+w[3])return true;return false}
@@ -1595,7 +1603,7 @@ function run(steps,done){busy=true;setCtl(false);let i=0;
   else if(s.ui){hideDlg();s.ui(nx,()=>{i=steps.length;nx()})}
   else if(s.fn){s.fn();hud();nx()}};
  nx()}
-function setCtl(on){$("#joy").style.visibility=on?"visible":"hidden";$("#act").style.visibility=on?"visible":"hidden";$("#questCard").style.opacity=on?1:.5}
+function setCtl(on){if(!on)jsuelta();$("#joy").style.visibility=on?"visible":"hidden";$("#act").style.visibility=on?"visible":"hidden";$("#questCard").style.opacity=on?1:.5}
 
 // modales
 let modalOn=false,modalClose=null;
@@ -1789,7 +1797,7 @@ const son=(()=>{let ac=null,mas,mus,sfx,eco,on=true,duck=false,cur=null,paso=0,s
   while(sig<ac.currentTime+.5){const c=Math.floor(paso/n)%4,k=paso%n,vuelta=Math.floor(paso/(n*4));if(paso%(n*4)===0&&(vuelta%2===0||!mel.length))mel=frase(E,n);const[b,ch]=ac2[c],h=(Math.random()-.5)*.012;
    if(k===0)nota(b,sig+.005,.5);if(k===n/2)nota(b+7,sig+.005,.24);nota(ch[[0,1,2,1,2,1,0,1][k%8]%ch.length],sig+Math.max(0,h),k%2?.13:.2);
    const m=vuelta%4===3?0:mel[paso%(n*4)];if(m)nota(m+12,sig+Math.max(0,h),.23);sig+=dur;paso++}}
- function abre(){if(ac){if(ac.state==="suspended")ac.resume();return}const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=new C();mas=ac.createGain();mas.gain.value=on?1:0;const co=ac.createDynamicsCompressor();mas.connect(co);co.connect(ac.destination);
+ function abre(){if(ac){if(ac.state!=="running"&&!document.hidden)ac.resume().catch(()=>{});return}const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=new C();mas=ac.createGain();mas.gain.value=on?1:0;const co=ac.createDynamicsCompressor();mas.connect(co);co.connect(ac.destination);
   mus=ac.createBiquadFilter();mus.type="lowpass";mus.frequency.value=5200;const mg=ac.createGain();mg.gain.value=.46;mus.connect(mg);mg.connect(mas);sfx=ac.createGain();sfx.gain.value=.5;sfx.connect(mas);
   eco=ac.createDelay(1);eco.delayTime.value=.31;const fb=ac.createGain();fb.gain.value=.28;const ev=ac.createGain();ev.gain.value=.09;eco.connect(fb);fb.connect(eco);eco.connect(ev);ev.connect(mas);timer=setInterval(late,120)}
  const s=f=>(...a)=>{if(!ac||!on||ac.state!=="running")return;try{f(ac.currentTime,...a)}catch(e){}};
@@ -1804,7 +1812,7 @@ const son=(()=>{let ac=null,mas,mus,sfx,eco,on=true,duck=false,cur=null,paso=0,s
   _ac:()=>ac};
  return api})();
 const VOZ={};function voz(w){if(VOZ[w])return VOZ[w];let h=0;for(const c of w)h=(h*31+c.charCodeAt(0))%997;const alta=["lucia","nuria","julia","aixa","rocio","elena","mercedes","ines","pilar","sara","estudiante","peregrina","recepcion","vecina","vecina2","quiosquera","diputada","guia_capilla","turista","turista2"].includes(w);return VOZ[w]=(alta?330:190)+h%70}
-for(const e of ["pointerdown","keydown"])addEventListener(e,()=>son.abre(),{capture:true});
+for(const e of ["pointerdown","pointerup","touchend","click","keydown"])addEventListener(e,()=>son.abre(),{capture:true});
 document.addEventListener("click",e=>{if(e.target.closest("button"))son.clic()},true);
 document.addEventListener("visibilitychange",()=>{const a=son._ac();if(a)document.hidden?a.suspend():a.resume()});
 new MutationObserver(l=>{for(const m of l)for(const n of m.addedNodes)if(n.classList&&n.classList.contains("fb")){if(n.classList.contains("ok"))son.bien();else if(n.classList.contains("ko"))son.mal()}}).observe(document.getElementById("mbox"),{childList:true,subtree:true});
