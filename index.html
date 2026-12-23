@@ -1936,14 +1936,16 @@ function playCine(list,done){
  const was=busy;busy=true;son.calla(true);
  const box=document.createElement("div");box.id="cine";
  box.style.cssText="position:fixed;inset:0;z-index:20;background:#000;display:flex;align-items:center;justify-content:center";
- const v=document.createElement("video");v.playsInline=true;v.preload="auto";v.style.cssText="width:100%;height:100%;object-fit:contain";
+ const v=document.createElement("video");v.playsInline=true;v.preload="auto";v.style.cssText="width:100%;height:100%;object-fit:contain;opacity:0";
+ // Android pone un icono de «play» mientras carga: portada transparente y vídeo oculto hasta que hay imagen
+ v.poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";v.onplaying=()=>{v.style.opacity=1};
  const b=document.createElement("button");b.className="b";b.textContent="Saltar";
  b.style.cssText="position:absolute;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));width:auto";
  box.append(v,b);document.body.append(box);
  let i=0,dog,over=false;
  const end=()=>{if(over)return;over=true;clearTimeout(dog);v.pause();v.removeAttribute("src");v.load();box.remove();busy=was;son.calla(false);done()};
  const watch=()=>{clearTimeout(dog);dog=setTimeout(next,8000)};
- const play=()=>{if(over)return;watch();v.src="assets/"+list[i]+".mp4";const p=v.play();if(p)p.catch(e=>{if(e.name==="NotAllowedError"){v.muted=true;v.play().catch(next)}})};
+ const play=()=>{if(over)return;watch();v.style.opacity=0;v.src="assets/"+list[i]+".mp4";const p=v.play();if(p)p.catch(e=>{if(e.name==="NotAllowedError"){v.muted=true;v.play().catch(next)}})};
  function next(){if(over)return;if(++i<list.length)play();else end()}
  v.ontimeupdate=watch;v.onended=next;v.onerror=next;b.onclick=end;
  play()}
