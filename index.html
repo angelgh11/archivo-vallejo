@@ -1758,13 +1758,15 @@ function bocadillos(g){for(const p of gente(S.map)){if(!(p.txtT>0))continue;cons
   g.fillStyle=c;g.strokeStyle="#2a2238";g.lineWidth=3;g.lineJoin="round";g.beginPath();g.moveTo(x+10,y);g.arcTo(x+w,y,x+w,y+h,10);g.arcTo(x+w,y+h,x,y+h,10);g.lineTo(tx+7,y+h);g.lineTo(px,y+h+9);g.lineTo(tx-7,y+h);g.arcTo(x,y+h,x,y,10);g.arcTo(x,y,x+w,y,10);g.closePath();g.stroke();g.fill();
   g.fillStyle="#2a2238";g.textAlign="center";g.textBaseline="middle";L.forEach((t,i)=>g.fillText(t,x+w/2,y+15+i*17));g.restore()}}
 function mueveGente(dt){paciencia(dt);for(const p of gente(S.map)){
+  const cruza=(p.corre>0||p.pasa>0)&&Math.abs(S.x-p.x)<56&&Math.abs(S.y-p.y)<22;p.des=(p.des||0)+((cruza?(S.y>=p.y?-20:20):0)-(p.des||0))*Math.min(1,dt*9);
+  if(p.pasa>0){p.pasa-=dt;p.q=0}
   if(p.corre>0){p.x+=215*p.d*dt;p.p+=dt*2.2;if(p.x<p.a){p.x=p.a;p.d=1}if(p.x>p.b){p.x=p.b;p.d=-1}continue}
-  if(p.evita>0&&Math.abs(S.y-p.y)<70&&Math.abs(S.x-p.x)<130){const sx=p.x>=S.x?1:-1;if(sx>0?p.b-p.x>8:p.x-p.a>8){p.q=0;p.d=sx;p.x+=95*sx*dt;p.p+=dt*1.5;continue}}
+  if(p.evita>0&&Math.abs(S.y-p.y)<70&&Math.abs(S.x-p.x)<130){const sx=p.x>=S.x?1:-1;if(sx>0?p.b-p.x>8:p.x-p.a>8){p.q=0;p.d=sx;p.x+=95*sx*dt;p.p+=dt*1.5;continue}p.d=-sx;p.q=0;p.corre=1.5;continue}
   if(p.q>0){p.q-=dt;continue}
-  const cerca=Math.abs(S.y-p.y)<26&&(S.x-p.x)*p.d>0&&(S.x-p.x)*p.d<46;if(cerca){p.q=.5;if(Math.random()<.25)p.d*=-1;continue}
-  let npc=false;for(const n in NPCS){const o=NPCS[n];if(o.map===S.map&&Math.abs(o.y-p.y)<16&&(o.x-p.x)*p.d>0&&(o.x-p.x)*p.d<34&&(!o.show||o.show()))npc=true}if(npc){p.d*=-1;continue}
+  const cerca=Math.abs(S.y-p.y)<26&&(S.x-p.x)*p.d>0&&(S.x-p.x)*p.d<46&&!(p.pasa>0);if(cerca){p.blo=(p.blo||0)+1;if(p.blo>5){p.blo=0;p.pasa=1.8;continue}p.q=.5;if(Math.random()<.25)p.d*=-1;continue}
+  let npc=false;for(const n in NPCS){const o=NPCS[n];if(o.map===S.map&&Math.abs(o.y-p.y)<16&&(o.x-p.x)*p.d>0&&(o.x-p.x)*p.d<34&&(!o.show||o.show()))npc=true}if(npc&&!(p.pasa>0)){p.d*=-1;p.blo=(p.blo||0)+2;if(p.blo>5){p.blo=0;p.pasa=1.8}else p.q=.25;continue}if(p.blo>0)p.blo=Math.max(0,p.blo-dt*.8);
   p.x+=p.v*p.d*dt;p.p+=dt;if(p.x<p.a){p.d=1;p.q=1+Math.random()*3}if(p.x>p.b){p.d=-1;p.q=1+Math.random()*3}else if(Math.random()<dt*.05)p.q=1+Math.random()*2}}
-function pintaPaseante(g,p){const im=art("personajes-2.png");if(!im)return;const f=p.q>0?0:Math.floor(p.p*6)%4,row=p.fila+(p.q>0?0:p.d<0?1:2);El(g,p.x,p.y,13,4.5,"rgba(42,34,56,.26)",null);g.imageSmoothingEnabled=false;g.drawImage(im,f*32,row*32,32,32,Math.round(p.x-24),Math.round(p.y-46),48,48)}
+function pintaPaseante(g,p){const im=art("personajes-2.png");if(!im)return;const f=p.q>0?0:Math.floor(p.p*6)%4,row=p.fila+(p.q>0?0:p.d<0?1:2),y=p.y+(p.des||0);El(g,p.x,y,13,4.5,"rgba(42,34,56,.26)",null);g.imageSmoothingEnabled=false;g.drawImage(im,f*32,row*32,32,32,Math.round(p.x-24),Math.round(y-46),48,48)}
 
 // ---------- palomas, hojas, nubes ----------
 const AVES={};const PLAZA={toledo:[620,560],granada:[640,520],cadiz:[840,640],sol:[660,700],burgos:[336,460],merida:[880,430],madrid:[520,1000]};
@@ -1786,7 +1788,7 @@ function agua(g){const W2=DECO2.W[S.map];if(!W2)return;for(const[x,y,w,h]of W2){
 function objetos(list){const im=art("objetos.webp"),D=DECO2.D[S.map];if(!im||!D)return;const x0=camX-110,x1=camX+W/Z+110,y0=camY-10,y1=camY+H/Z+150;
  for(const[k,x,y]of D){if(x<x0||x>x1||y<y0||y>y1)continue;const[a,b,w,h]=DECO2.A[k],w2=w*1.5,h2=h*1.5;
   list.push([y,g=>{const tapa=y>S.y&&Math.abs(x-S.x)<w2/2-4&&S.y-34>y-h2-8&&S.y-6<y;if(tapa)g.globalAlpha=.42;g.imageSmoothingEnabled=false;g.drawImage(im,a,b,w,h,Math.round(x-w2/2),Math.round(y-h2),w2,h2);g.globalAlpha=1}])}}
-function vida(list){if(interior(S.map))return;for(const p of gente(S.map))list.push([p.y,g=>pintaPaseante(g,p)]);for(const a of aves(S.map))list.push([a.m===1?a.y+900:a.y,g=>pintaAve(g,a)])}
+function vida(list){if(interior(S.map))return;for(const p of gente(S.map))list.push([p.y+(p.des||0),g=>pintaPaseante(g,p)]);for(const a of aves(S.map))list.push([a.m===1?a.y+900:a.y,g=>pintaAve(g,a)])}
 function luces(g){if(interior(S.map))return;const L2=LUZ[S.map];if(!L2)return;
  if(!calmo)for(let i=0;i<3;i++){const m=MAPS[S.map],x=((T*13+i*m.w*.45)%(m.w+900))-600,y=(i*.37%1)*m.h;g.globalAlpha=.2;g.imageSmoothingEnabled=true;g.drawImage(NUBE,x,y,620,310);g.globalAlpha=1}
  if(L2[2]){g.globalCompositeOperation="lighter";for(const[k,x,y]of DECO2.D[S.map]||[])if(k.startsWith("farola")&&x>camX-90&&x<camX+W/Z+90){const q=g.createRadialGradient(x,y-78,2,x,y-78,64);q.addColorStop(0,"rgba(255,190,90,.42)");q.addColorStop(1,"rgba(255,170,70,0)");g.fillStyle=q;g.fillRect(x-64,y-142,128,128)}g.globalCompositeOperation="source-over"}}
