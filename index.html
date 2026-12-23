@@ -2110,7 +2110,7 @@ function showAltamira(done){
  // contorno de un bisonte mirando a la izquierda
  const PTS=[[92,128],[86,108],[96,92],[104,74],[112,90],[126,80],[152,58],[184,54],[214,68],[250,82],[284,92],[302,112],[316,148],[304,150],[292,124],[288,150],[294,184],[278,184],[270,156],[254,146],[214,156],[178,154],[174,188],[158,188],[156,152],[140,148],[128,180],[114,178],[122,142],[108,138],[100,152]];
  const forma=new Path2D();PTS.forEach((p,i)=>i?forma.lineTo(p[0],p[1]):forma.moveTo(p[0],p[1]));forma.closePath();
- let raf,parado=false,fase=0,lamp=[50,200],coge=false,desde=0,trazo=[],ultimo=null,dedo=null,guia=[],celdas=[];
+ let raf,parado=false,fase=0,lamp=[50,200],coge=false,luz=0,entro=0,antes=0,trazo=[],ultimo=null,dedo=null,guia=[],celdas=[];
  openM(`<div class="kick">Exposición · Taller</div><h2>Pinta como en Altamira</h2><div id="ast" style="font-weight:800;margin:4px 0"></div><canvas id="ac" width="${W*2}" height="${H*2}" style="width:100%;max-width:440px;display:none;margin:0 auto;touch-action:none;border:3px solid #2a2238;border-radius:10px"></canvas><div id="afb"></div><div class="row" id="aops"></div><div class="row" id="aacts"></div>`);
  const cv=$("#ac"),g=cv.getContext("2d");g.scale(2,2);
  const texto=s=>$("#ast").textContent=s;
@@ -2124,8 +2124,8 @@ function showAltamira(done){
   $("#aops").querySelectorAll("button").forEach(b=>b.onclick=()=>{const o=OPC[b.dataset.c];b.disabled=true;
    if(o[1]){n++;b.classList.remove("alt");$("#afb").innerHTML='<div class="fb ok"><b>¡Sí!</b></div>'}else{b.style.opacity=.4;$("#afb").innerHTML=`<div class="fb ko"><b>No.</b> ${o[2]}</div>`}
    if(n===2){$("#aops").innerHTML="";tarjeta("Rojo y negro.","El rojo salía de una tierra con óxido de hierro. El negro, del carbón vegetal. Los molían y los mezclaban con agua o grasa.","Entrar en la cueva",()=>entra(1))}})};
- const entra=f=>{fase=f;desde=0;cv.style.display="block";botones();
-  if(f===1)texto("2 de 4 · Está oscuro. Mueve la lámpara y busca el bulto grande de la roca.");
+ const entra=f=>{fase=f;luz=0;entro=antes=performance.now();cv.style.display="block";botones();
+  if(f===1)texto("2 de 4 · Arrastra la lámpara hasta el bulto grande de la roca y deja la luz encima.");
   if(f===2){texto("3 de 4 · Con el carbón, repasa la línea de puntos con el dedo.");guia=[];PTS.forEach((p,i)=>{const q=PTS[(i+1)%PTS.length],n=Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/8);for(let k=0;k<n;k++)guia.push({x:p[0]+(q[0]-p[0])*k/n,y:p[1]+(q[1]-p[1])*k/n,v:false})})}
   if(f===3){texto("4 de 4 · Ahora el rojo. Rellena el bisonte con el dedo.");celdas=[];for(let y=54;y<190;y+=4)for(let x=86;x<318;x+=4)if(g.isPointInPath(forma,(x+2)*2,(y+2)*2))celdas.push({x,y,v:false})}
   cv.scrollIntoView({block:"nearest"})};
@@ -2142,13 +2142,18 @@ function showAltamira(done){
   if(fase===1){const f=Math.sin(performance.now()/90)*3,r=g.createRadialGradient(x,y-12,12,x,y-12,86+f);r.addColorStop(0,"rgba(12,8,6,0)");r.addColorStop(.6,"rgba(12,8,6,.35)");r.addColorStop(1,"rgba(12,8,6,.97)");g.fillStyle=r;g.fillRect(0,0,W,H);
    if(LAMPARA.complete&&LAMPARA.naturalWidth){const w=76,h=w*LAMPARA.naturalHeight/LAMPARA.naturalWidth;g.drawImage(LAMPARA,x-w/2,y-h/2,w,h)}
    else{g.fillStyle="#b9a07c";g.beginPath();g.ellipse(x,y+4,24,10,0,0,7);g.fill();g.fillStyle="#ffb63c";g.beginPath();g.ellipse(x,y-8,5,11,0,0,7);g.fill()}
-   if(!parado&&Math.hypot(x-195,y-125)<45){if(!desde)desde=performance.now();else if(performance.now()-desde>900){tarjeta("¡Aquí!","Se alumbraban con lámparas de grasa animal. Usaban los bultos de la roca para dar volumen: aquí el bulto será el cuerpo de un bisonte.","Dibujar el bisonte",()=>entra(2))}}else desde=0}};
+   // vale cualquier parte del bulto; el aro se llena mientras la luz está encima
+   const ya=performance.now(),dt=Math.min(100,ya-antes);antes=ya;
+   if(!parado){const den=Math.hypot((x-185)/130,(y-12-110)/72)<1;luz=Math.max(0,luz+(den?dt:-dt/2));
+    if(!den&&ya-entro>8000){g.strokeStyle=`rgba(255,214,120,${.35+.25*Math.sin(ya/300)})`;g.lineWidth=3;g.setLineDash([8,7]);g.beginPath();g.ellipse(185,112,138,72,-.12,0,7);g.stroke();g.setLineDash([])}
+    if(luz>0){g.lineWidth=5;g.strokeStyle="rgba(255,248,231,.3)";g.beginPath();g.arc(x,y-12,50,0,7);g.stroke();g.strokeStyle="#ffc93c";g.beginPath();g.arc(x,y-12,50,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,luz/900));g.stroke()}
+    if(luz>900){tarjeta("¡Aquí!","Se alumbraban con lámparas de grasa animal. Usaban los bultos de la roca para dar volumen: aquí el bulto será el cuerpo de un bisonte.","Dibujar el bisonte",()=>entra(2))}}}};
  const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]};
  const toca=(x,y)=>{if(parado)return;
   if(fase===1)lamp=[x,y];
   if(fase===2){const a=ultimo||[x,y],n=Math.ceil(Math.hypot(x-a[0],y-a[1])/4)+1;for(let k=0;k<=n;k++){const px=a[0]+(x-a[0])*k/n,py=a[1]+(y-a[1])*k/n;for(const p of guia)if(!p.v&&Math.hypot(p.x-px,p.y-py)<6)p.v=true}
    trazo[trazo.length-1].push([x,y]);ultimo=[x,y];dedo=[x,y];
-   if(guia.every(p=>p.v)){guia.forEach(p=>p.v=true);trazo=[];tarjeta("Buen dibujo.","Primero marcaban el animal: rayaban la roca con una piedra de sílex y repasaban la línea con carbón.","Poner el color",()=>entra(3))}}
+   if(guia.filter(p=>p.v).length>=guia.length*.96){guia.forEach(p=>p.v=true);trazo=[];tarjeta("Buen dibujo.","Primero marcaban el animal: rayaban la roca con una piedra de sílex y repasaban la línea con carbón.","Poner el color",()=>entra(3))}}
   if(fase===3){const a=ultimo||[x,y],n=Math.ceil(Math.hypot(x-a[0],y-a[1])/3)+1;for(let k=0;k<=n;k++){const px=a[0]+(x-a[0])*k/n,py=a[1]+(y-a[1])*k/n;for(const c of celdas)if(!c.v&&Math.hypot(c.x+2-px,c.y+2-py)<8)c.v=true}ultimo=[x,y];dedo=[x,y];
    if(celdas.filter(c=>c.v).length>=celdas.length*.97){celdas.forEach(c=>c.v=true);tarjeta("¡Tu bisonte está listo!","Los bisontes rojos y negros del techo de Altamira tienen unos 15.000 años. Los pintaron cazadores que conocían muy bien a estos animales.","Terminar",fin)}}};
  cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);coge=true;ultimo=null;if(fase===2&&!parado)trazo.push([]);toca(...pos(e))};
