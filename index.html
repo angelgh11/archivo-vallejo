@@ -43,7 +43,7 @@ button{font:inherit;cursor:pointer;color:inherit}
   <div class="spacer"></div>
   <div class="col">
     <button class="panel chip" id="nbBtn" aria-label="Abrir cuaderno">Cuaderno <b id="nbCount">0</b></button>
-    <div style="display:flex;gap:6px"><button class="panel chip sonB" aria-label="Activar o quitar el sonido">♪</button><button class="panel chip" id="mapBtn" aria-label="Abrir el mapa de capítulos">Mapa</button></div>
+    <div style="display:flex;gap:6px"><button class="panel chip" id="menuBtn" aria-label="Menú">☰</button><button class="panel chip sonB" aria-label="Activar o quitar el sonido">♪</button><button class="panel chip" id="mapBtn" aria-label="Abrir el mapa de capítulos">Mapa</button></div>
     <div class="panel chip xp" id="xpChip"><span id="rank">Becaria</span><span class="bar"><i id="xpBar" style="width:0"></i></span></div>
   </div>
 </div>
@@ -1908,7 +1908,7 @@ function drawCMap(){
   cmPins.push([x,y-14,i])});
 }
 function infoCMap(){const ch=CHAPS[cmSel],[st,col]=chapState(ch);
- document.getElementById("cInfo").innerHTML=`<div class="kick">${esc(ch.n)} · ${esc(ch.city)}<span class="st-pill" style="background:${col}">${esc(st)}</span></div><h3>${esc(ch.t)}</h3><p>${esc(ch.ep)}.${ch.id==="pro"?" Elena ha desaparecido y te ha dejado seis cajas.":st==="Bloqueado"?" Se abre al terminar el capítulo anterior.":ch.id==="c1"?" Teo te espera en la Gran Dolina.":ch.id==="c2"?" Julia te espera en el Museo Nacional de Arte Romano.":ch.id==="c3"?" Samuel te espera en la Casa de Traductores.":ch.id==="c4"?" Aixa te espera en su casa del Albaicín.":ch.id==="c5"?" Rocío te espera en el Archivo Municipal.":ch.id==="c6"?" Mercedes te espera en el Archivo Histórico Nacional.":" Este capítulo está en construcción."}</p>${ch.id==="pro"||ch.id==="c6"?'<p style="font-size:13px;opacity:.7;margin-top:6px">Madrid sale dos veces en el juego: toca la bandera otra vez para ver '+(ch.id==="pro"?"el capítulo 6":"el prólogo")+".</p>":''}${ch.id==="c1"&&S.q===5?'<div class="row"><button class="b" id="cGo">Viajar a Burgos</button></div>':ch.id==="c2"&&S.q===12?'<div class="row"><button class="b" id="cGo">Viajar a Mérida</button></div>':ch.id==="c3"&&S.q===19?'<div class="row"><button class="b" id="cGo">Viajar a Toledo</button></div>':ch.id==="c4"&&S.q===27?'<div class="row"><button class="b" id="cGo">Viajar a Granada</button></div>':ch.id==="c5"&&S.q===35?'<div class="row"><button class="b" id="cGo">Viajar a Cádiz</button></div>':ch.id==="c6"&&S.q===43?'<div class="row"><button class="b" id="cGo">Viajar a Madrid</button></div>':""}`;const go=document.getElementById("cGo");if(go)go.onclick=()=>{closeCMap();ch.id==="c1"?startCap1():ch.id==="c2"?startCap2():ch.id==="c3"?startCap3():ch.id==="c4"?startCap4():ch.id==="c5"?startCap5():startCap6()}}
+ document.getElementById("cInfo").innerHTML=`<div class="kick">${esc(ch.n)} · ${esc(ch.city)}<span class="st-pill" style="background:${col}">${esc(st)}</span></div><h3>${esc(ch.t)}</h3><p>${esc(ch.ep)}.${ch.id==="pro"?" Elena ha desaparecido y te ha dejado seis cajas.":st==="Bloqueado"?" Se abre al terminar el capítulo anterior.":ch.id==="c1"?" Teo te espera en la Gran Dolina.":ch.id==="c2"?" Julia te espera en el Museo Nacional de Arte Romano.":ch.id==="c3"?" Samuel te espera en la Casa de Traductores.":ch.id==="c4"?" Aixa te espera en su casa del Albaicín.":ch.id==="c5"?" Rocío te espera en el Archivo Municipal.":ch.id==="c6"?" Mercedes te espera en el Archivo Histórico Nacional.":" Este capítulo está en construcción."}</p>${ch.id==="pro"||ch.id==="c6"?'<p style="font-size:13px;opacity:.7;margin-top:6px">Madrid sale dos veces en el juego: toca la bandera otra vez para ver '+(ch.id==="pro"?"el capítulo 6":"el prólogo")+".</p>":''}${ch.id==="c1"&&S.q===5?'<div class="row"><button class="b" id="cGo">Viajar a Burgos</button></div>':ch.id==="c2"&&S.q===12?'<div class="row"><button class="b" id="cGo">Viajar a Mérida</button></div>':ch.id==="c3"&&S.q===19?'<div class="row"><button class="b" id="cGo">Viajar a Toledo</button></div>':ch.id==="c4"&&S.q===27?'<div class="row"><button class="b" id="cGo">Viajar a Granada</button></div>':ch.id==="c5"&&S.q===35?'<div class="row"><button class="b" id="cGo">Viajar a Cádiz</button></div>':ch.id==="c6"&&S.q===43?'<div class="row"><button class="b" id="cGo">Viajar a Madrid</button></div>':""}`;const go=document.getElementById("cGo");if(go)go.onclick=()=>{closeCMap();if(document.getElementById("title"))startGame(false);ch.id==="c1"?startCap1():ch.id==="c2"?startCap2():ch.id==="c3"?startCap3():ch.id==="c4"?startCap4():ch.id==="c5"?startCap5():startCap6()}}
 document.getElementById("cmapCv").addEventListener("click",e=>{const r=e.currentTarget.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=40;for(const[px,py,i]of cmPins){const d=Math.hypot(px-x,py-y);if(d<bd){bd=d;best=i}}if(best!==null){cmSel=best===0?(cmSel===0?6:0):best;infoCMap()}});
 document.getElementById("cmX").addEventListener("click",closeCMap);
 document.getElementById("mapBtn").addEventListener("click",()=>{if(!busy)openCMap()});
@@ -3000,6 +3000,17 @@ function showEscanos(done){
  v.mark=()=>S.q>=45&&!S.f.esca?"side":null;
  v.talk=function(){const base=antes.call(this);if(S.q<45)return base;
   return[...base,L("diputada","¿Sabes cómo se convierten los votos en diputados? Mucha gente no lo sabe."),ofrecer("Madrid · 1977","¿Repartes los escaños?","Cuenta los votos de una provincia y reparte sus diputados.","esca",["Vamos","Otra vez"],showEscanos,()=>{if(!S.f.esca){S.f.esca=1;note("esca");addXP(30)}})]}}
+
+// botón ☰: guarda la partida y permite volver a la portada
+{const T0=$("#title");
+ const portada=()=>{closeM();save();son.lugar("madrid");["#hud","#joy","#act","#keys"].forEach(q=>$(q).hidden=true);
+  const f=$("#tBtns");let c=[...f.children].find(b=>b.textContent==="Continuar");
+  if(!c){c=document.createElement("button");c.className="b";c.textContent="Continuar";c.onclick=()=>startGame(false);f.prepend(c);$("#newBtn").classList.add("alt")}};
+ const menu=()=>{if(busy||dlgOn||modalOn||document.getElementById("title"))return;busy=true;setCtl(false);save();
+  const sigue=()=>{closeM();busy=false;setCtl(true)};
+  openM('<div class="kick">Pausa</div><h2>Menú</h2><p>Tu partida se ha guardado. Puedes salir y continuar luego donde la dejaste.</p><div class="row"><button class="b" id="meNo">Seguir jugando</button><button class="b alt" id="meSi">Volver a la portada</button></div>',sigue);
+  $("#meNo").onclick=sigue;$("#meSi").onclick=()=>{T0.style.display="";document.body.append(T0);setCtl(true);portada()}};
+ $("#menuBtn").onclick=menu}
 
 // menú de minijuegos en la portada
 {const b=$("#miniBtn");b.textContent="Minijuegos";
